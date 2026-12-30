@@ -197,6 +197,7 @@ header h1{font-size:18px}
 .tm{display:flex;gap:6px;align-items:center}.tm select{width:auto;padding:6px 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips button{background:#f0e5d1;color:var(--ink);padding:6px 14px}
 #syn{position:fixed;left:12px;bottom:12px;max-width:calc(100vw - 24px);z-index:9;background:#17313a;color:#fff;border-radius:12px;padding:8px 14px;font-size:15px;pointer-events:none}
+#fv{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;object-fit:cover;opacity:0;transition:opacity 1s;z-index:4}#fv.on{opacity:1}#sv:has(#fv.on) #sc{color:#fff3de;text-shadow:0 2px 14px #000,0 0 5px #000c}#sv:has(#fv.on) #sc span{color:#fff3de;font-weight:700}
 #dlg.wide{width:min(760px,calc(100vw - 24px))}
 #ear{font:400 26px/1.35 Jua,sans-serif;min-height:72px;word-break:keep-all}
 </style>
@@ -625,10 +626,13 @@ function svClock(){const d=new Date(),c=$('#sc');if(!c)return;c.querySelector('b
 function svOn(){if(sv)return;rec?.abort();if(ring){ring=null;$('#alm').close()}$('#dlg').close();$('#pin').close();camOff();view='home';draw();
  const o=$('#sv');$('#stg').innerHTML=ROOM()+'<canvas id="fire" width="360" height="270"></canvas>'+LOGS+'<div class="gl" id="g1"></div><div class="gl" id="g2"></div>'+Array.from({length:7},(_,i)=>`<i class="sp" style="left:${43+i*2.3}%;--x:${(i%2?1:-1)*(8+i*5)}px;animation-duration:${2.6+i*.7}s;animation-delay:-${i*1.3}s"></i>`).join('');
  o.hidden=false;o.offsetWidth;o.classList.add('on');svClock();
- const F=flame($('#fire')),still=matchMedia('(prefers-reduced-motion:reduce)').matches,g1=$('#g1'),g2=$('#g2'),t0=performance.now();let last=0;
+ let F=flame($('#fire'));const still=matchMedia('(prefers-reduced-motion:reduce)').matches,g1=$('#g1'),g2=$('#g2'),t0=performance.now();let last=0;
  sv={F,snd:S.sv.snd?crackle():null,ck:setInterval(svClock,5000),raf:0};
- const step=n=>{if(!sv)return;if(n-last>32){last=n;const t=(n-t0)/1000+20;F?.draw(t);const k=.8+.1*Math.sin(t*5.3)*Math.sin(t*2.1)+.1*Math.sin(t*1.3);g1.style.opacity=k;g2.style.opacity=k*.95}if(!still)sv.raf=requestAnimationFrame(step)};sv.raf=requestAnimationFrame(step)}
-function svOff(){if(!sv)return;cancelAnimationFrame(sv.raf);clearInterval(sv.ck);sv.snd?.();sv.F?.end();sv=null;idle=Date.now();const o=$('#sv');o.classList.remove('on');draw();setTimeout(()=>{if(!sv){o.hidden=true;$('#stg').innerHTML=''}},500)}
+ const step=n=>{if(!sv)return;if(n-last>32){last=n;const t=(n-t0)/1000+20;F?.draw(t);const k=.8+.1*Math.sin(t*5.3)*Math.sin(t*2.1)+.1*Math.sin(t*1.3);g1.style.opacity=k;g2.style.opacity=k*.95}if(!still)sv.raf=requestAnimationFrame(step)};sv.raf=requestAnimationFrame(step);
+ /* 실사 영상(fireplace.mp4)이 재생되면 그림은 멈춘다. 영상이 없거나 재생되지 않으면 그림을 그대로 쓴다 */
+ if(!still){const me=sv,v=document.createElement('video');v.id='fv';v.muted=v.loop=v.playsInline=true;v.preload='auto';v.src='fireplace.mp4';
+  v.addEventListener('playing',()=>{if(sv!==me)return;v.classList.add('on');setTimeout(()=>{if(sv===me&&!v.error){cancelAnimationFrame(me.raf);me.raf=0;me.pic=1}},1100)},{once:true});v.addEventListener('error',()=>{v.remove();if(sv===me&&me.pic)me.raf=requestAnimationFrame(step)});$('#stg').append(v);v.play().catch(()=>{})}}
+function svOff(){if(!sv)return;const fv=$('#fv');if(fv)fv.pause();cancelAnimationFrame(sv.raf);clearInterval(sv.ck);sv.snd?.();sv.F?.end();sv=null;idle=Date.now();const o=$('#sv');o.classList.remove('on');draw();setTimeout(()=>{if(!sv){o.hidden=true;$('#stg').innerHTML=''}},500)}
 $('#sv').addEventListener('click',e=>{e.stopPropagation();svOff()});
 addEventListener('keydown',e=>{if(sv){e.preventDefault();e.stopImmediatePropagation();svOff()}},true);
 for(const x of ['pointerdown','wheel','input'])addEventListener(x,()=>{idle=Date.now()},{passive:true,capture:true});
