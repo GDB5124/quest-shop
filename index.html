@@ -120,7 +120,50 @@ header{padding-top:16px}
 <svg id="land" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#a5dcae" d="M0 170Q220 20 480 150T1200 90V400H0z"/><path fill="#76c486" d="M0 250Q300 130 640 240T1200 200V400H0z"/><path fill="#4da868" d="M0 330Q420 240 760 320T1200 300V400H0z"/></svg>
 <div id="load" role="status"><svg viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#3f8f78" d="M0 150Q260 0 560 130T1200 70V400H0z"/><path fill="#2c7a5c" d="M0 230Q380 110 700 210T1200 170V400H0z"/><path fill="#1c5f45" d="M0 320Q420 250 760 310T1200 290V400H0z"/></svg>
 <div><h1>우리집 퀘스트 탐험대</h1><p>오늘은 어떤 모험이 기다릴까요?</p></div><div class="duo"><div id="l0"></div><div id="l1"></div></div><div class="lb"><div><i></i></div><p id="lt">몬스터를 깨우고 있어요</p></div></div>
-<header><h1>우리집 퀘스트 탐험대</h1><time id="now"></time><button id="pbtn" class="line" data-a="parent">부모 모드</button></header>
+<style>
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 20px;padding:12px 20px 10px;align-items:center}
+header h1{font-size:18px}
+#clk{font:400 64px/1 Jua,sans-serif;color:#fff;-webkit-text-stroke:9px #17313a;paint-order:stroke fill;letter-spacing:2px;white-space:nowrap}
+#now{font-size:17px;font-weight:600;display:block}
+#wx{background:var(--paper);border-radius:16px;padding:8px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;justify-self:end;width:100%;max-width:560px}
+#wx .air{grid-row:1/3;border-radius:12px;color:#fff;padding:8px 10px;text-align:center;font-size:14px;line-height:1.3;min-width:76px}
+#wx .air b{display:block;font:400 21px/1.2 Jua,sans-serif}
+#wx .dd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;font-size:14px;line-height:1.3}
+#wx .dd svg{width:26px;height:26px;display:block;margin:auto}
+#wx .tip{font-size:15px;font-weight:600}#wx a{color:var(--soft);font-size:13px;font-weight:400}
+.hb{grid-column:-2/-1;display:flex;flex-direction:column;gap:6px}.hb button{padding:6px 14px;min-height:44px}
+#go{background:var(--paper);border-radius:16px;padding:10px 18px;margin-bottom:12px;display:flex;align-items:center;gap:16px;font:400 24px/1.2 Jua,sans-serif}
+#go .bar{flex:1;margin:0}#go b{color:#1c6b4a;font-weight:400}
+.kids{gap:14px}.rc{padding:12px 14px 14px}
+.hero{grid-template-columns:84px minmax(0,1fr);width:100%;background:none;color:inherit;text-align:start;padding:0;font-weight:400;border-radius:18px}
+.hero .pal{height:84px;padding:4px}.top h2,.top .nm{font:400 28px/1.15 Jua,sans-serif;color:var(--c)}
+.bar{margin:6px 0 3px}.sub.fin{color:var(--red);font:400 18px/1.3 Jua,sans-serif}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+.c{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:6px;align-items:center;background:#fff;color:var(--ink);border:2px solid #d3ded6;border-radius:14px;padding:5px 7px;min-height:66px;text-align:start}
+.c .ic{width:42px;height:42px}.c .ic svg{width:100%;height:100%;display:block}
+.c b{font:400 17px/1.2 Jua,sans-serif;display:block;word-break:keep-all;overflow-wrap:anywhere}
+.c small{font-size:13px;color:var(--soft);font-weight:400;display:flex;align-items:center;gap:3px}.c small svg{fill:#f2a900}
+.c.ok{background:#e3f3d9;border-color:#9ccb85}.c.wait{background:#fff3d6;border-color:#e5b84c}.c.next{border:3px solid var(--c);padding:4px 6px}
+.sl{width:48px;height:28px;border-radius:14px;background:#e3e6e0;position:relative;box-shadow:inset 0 2px 3px #17313a33;flex:none}
+.sl svg{position:absolute;top:6px;width:16px;height:16px;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.sl .y{left:4px;stroke:#2b8a3e}.sl .n{right:4px;stroke:#c9451f}
+.sl::after{content:"";position:absolute;left:1px;top:1px;width:26px;height:26px;border-radius:50%;background:radial-gradient(#17313a 0 42%,#fff 45%);box-shadow:0 1px 3px #17313a80;transition:left .2s}
+[aria-checked=true] .sl::after{left:21px}
+.pal2{display:none}
+.solo .g{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.solo .c{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;align-content:space-between;min-height:206px;padding:14px 8px 12px;gap:6px}
+.solo .c .ic{width:92px;height:92px}.solo .c b{font-size:21px}.solo .c small{justify-content:center}
+.solo .c.next .pal2{display:block;position:absolute;right:-8px;top:-16px;width:66px;height:66px;animation:bob 1s ease-in-out infinite alternate}.pal2 svg{width:100%;height:100%}
+.solo .sl{transform:scale(1.2);margin-top:4px}
+.fam{margin-top:12px;padding:10px 18px}
+.sn{position:fixed;top:-12px;width:9px;height:9px;border-radius:50%;background:#fff;opacity:.8;z-index:-1;animation:sn linear infinite}
+@keyframes sn{to{transform:translate(40px,105vh)}}
+.pick{display:flex;flex-wrap:wrap;gap:6px}.pick label{position:relative}.pick input{position:absolute;opacity:0;width:56px;height:56px}.pick span{display:block;width:56px;height:56px;border-radius:12px;padding:4px;background:#f0e5d1;border:3px solid #0000}.pick svg{width:100%;height:100%;display:block}.pick input:checked+span{border-color:var(--ink);background:#fff}.pick input:focus-visible+span{outline:4px solid #1261d1}
+@media(max-width:900px){.solo .g{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(max-width:700px){header{grid-template-columns:minmax(0,1fr) auto}#wx{grid-column:1/-1;grid-row:2;max-width:none}#clk{font-size:50px}.kids:not(.solo) .g{grid-template-columns:minmax(0,1fr)}#go{font-size:19px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.sn{display:none}}
+</style>
+<header><div><h1>우리집 퀘스트 탐험대</h1><div id="clk"></div><time id="now"></time></div><div id="wx" hidden></div><div class="hb"><button id="pbtn" class="line" data-a="parent">부모 모드</button><button id="hbtn" data-a="home" hidden>둘 다 보기</button></div></header>
 <main id="app"></main>
 <dialog id="dlg"></dialog>
 <dialog id="pin"></dialog>
@@ -134,13 +177,16 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const STAR='<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.2 6.6 7.2 1-5.2 5.1 1.2 7.2L12 18.300l-6.400 3.400 1.200-7.200L1.600 9.400l7.200-1z"/></svg>';
 const ALL=[0,1,2,3,4,5,6];
-const T=(kid,title,time,stars,check)=>({id:uid(),kid,title,time,stars,check,days:ALL});
-const fresh=()=>({names:['첫째','둘째'],pin:'',goal:{title:'가족 나들이',n:150},
- tasks:[T(0,'이불 정리','08:30',1,false),T(0,'문제집 두 쪽','10:00',3,true),T(0,'책 30분 읽기','16:00',2,false),T(0,'내 방 정리','19:00',2,true),
-        T(1,'이불 정리','08:30',1,false),T(1,'수학 한 쪽','10:00',3,true),T(1,'책 20분 읽기','16:00',2,false),T(1,'장난감 제자리','19:00',2,true)],
- rewards:[{id:uid(),title:'간식 고르기',cost:10},{id:uid(),title:'저녁 메뉴 결정권',cost:20},{id:uid(),title:'30분 늦게 자기',cost:25},{id:uid(),title:'주말 나들이 장소 고르기',cost:60}],
- log:{},coupons:[],prt:{lang:'escpos',w:48,h:30,baud:9600}});
-let S; try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)))}catch{S=fresh()}
+const T=(kid,title,ic,stars=1,check=false)=>({id:uid(),kid,title,ic,time:'',stars,check,days:ALL});
+const BOARD=[['매일성경','bible'],['구몬','pencil',2,true],['English','abc',2,true],['독서','book'],['내일을 준비해요','bag'],['혼자서 씻어요','wash'],['멋지게 준비해요','shirt'],['흔적을 남기지 않아요','broom'],['잠자리 정리','bed'],['잘 다녀왔습니다','home']];
+const board=()=>[...[0,1,2,4,5,6,7,3,8,9].map(i=>T(0,...BOARD[i])),...BOARD.map(b=>T(1,...b))];
+const rewards=()=>[['간식 고르기',15],['저녁 메뉴 결정권',30],['30분 늦게 자기',40],['주말 나들이 장소 고르기',100]].map(([title,cost])=>({id:uid(),title,cost}));
+const fresh=()=>({v:2,names:['첫째','둘째'],pin:'',region:'',go:{t:'',n:'학교 출발'},goal:{title:'가족 나들이',n:300},tasks:board(),rewards:rewards(),log:{},coupons:[],prt:{lang:'escpos',w:48,h:30,baud:9600}});
+/* 첫 버전의 예시 목록을 그대로 쓰던 기기만 새 목록으로 바꾼다 */
+const OLD=['이불 정리','문제집 두 쪽','책 30분 읽기','내 방 정리','수학 한 쪽','책 20분 읽기','장난감 제자리'];
+function up(j){if(j.v)return j;const f=fresh();if(j.tasks?.every(t=>OLD.includes(t.title))){j.tasks=f.tasks;if(j.goal?.n===150)j.goal.n=300;if(j.rewards?.map(r=>r.cost).join()==='10,20,25,60')j.rewards=f.rewards}j.v=2;return j}
+const REG={서울:[37.57,126.98],인천:[37.46,126.71],수원:[37.26,127.03],춘천:[37.88,127.73],강릉:[37.75,128.88],청주:[36.64,127.49],대전:[36.35,127.38],전주:[35.82,127.15],광주:[35.16,126.85],목포:[34.81,126.39],대구:[35.87,128.60],부산:[35.18,129.08],울산:[35.54,129.31],창원:[35.23,128.68],제주:[33.50,126.53]};
+let S; try{S=Object.assign(fresh(),up(JSON.parse(localStorage.getItem(KEY))||{v:2}))}catch{S=fresh()}
 let view='home',tab='ok',edit=null,today=day(),idle=Date.now(),dev=null,cam=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.')}};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)};
@@ -169,27 +215,55 @@ const mine=k=>S.tasks.filter(t=>t.kid===k&&t.days.includes(new Date().getDay()))
 const st=t=>S.log[today]?.[t.id]?.s;
 
 /* ---------- 화면 ---------- */
+const O='stroke="#17313a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const IC={
+ bible:`<path d="M20 16h52q8 0 8 8v60H28q-8 0-8-8z" fill="#7b4a2d" ${O}/><path d="M28 74h52v10H28q-6 0-6-5t6-5z" fill="#fff6dc" ${O}/><path d="M51 28v30M41 38h20" stroke="#ffd95c" stroke-width="6" stroke-linecap="round"/><path d="M64 74v18l5-5 5 5V74" fill="#c9451f"/>`,
+ pencil:`<rect x="14" y="16" width="54" height="68" rx="5" fill="#fff" ${O}/><path d="M24 32h12M24 48h12M24 64h12" stroke="#17313a" stroke-width="4"/><path d="M44 32h14M44 48h14" stroke="#7cc3e6" stroke-width="4"/><path d="M84 28l8 8-34 36-12 4 4-12z" fill="#ffb13d" ${O}/><path d="M84 28l8 8-6 6-8-8z" fill="#f08a7a" ${O}/>`,
+ abc:`<path d="M12 20h76q6 0 6 6v38q0 6-6 6H50L34 86V70H12q-6 0-6-6V26q0-6 6-6z" fill="#cbe9f7" ${O}/><text x="50" y="55" text-anchor="middle" font-family="Jua,sans-serif" font-size="30" fill="#17313a">ABC</text>`,
+ book:`<path d="M50 28Q32 16 8 22v52q24-6 42 6 18-12 42-6V22Q68 16 50 28z" fill="#fff" ${O}/><path d="M50 28v52" ${O}/><path d="M18 36q12-2 22 3M18 50q12-2 22 3M60 39q10-5 22-3M60 53q10-5 22-3" fill="none" stroke="#f0a27c" stroke-width="4" stroke-linecap="round"/>`,
+ bag:`<path d="M36 24q0-14 14-14t14 14" fill="none" ${O}/><path d="M22 44q0-22 28-22t28 22v38q0 6-6 6H28q-6 0-6-6z" fill="#ff9f6b" ${O}/><path d="M32 56h36v24H32z" fill="#ffc9a3" ${O}/><path d="M32 64h36" ${O}/><circle cx="50" cy="40" r="5" fill="#ffd95c" ${O}/>`,
+ wash:`<path d="M12 54h76q-2 32-26 32H38Q14 86 12 54z" fill="#7cc3e6" ${O}/><g fill="#fff" ${O}><circle cx="30" cy="46" r="12"/><circle cx="50" cy="40" r="14"/><circle cx="70" cy="47" r="11"/></g><circle cx="74" cy="20" r="6" fill="#e6f6fd" ${O}/><circle cx="28" cy="18" r="4" fill="#e6f6fd" ${O}/>`,
+ shirt:`<path d="M36 16q14 12 28 0l26 16-10 18-10-5v41H30V45l-10 5-10-18z" fill="#97cc6b" ${O}/><path d="M50 40l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#ffd95c"/>`,
+ broom:`<path d="M78 10L52 50" stroke="#a8683a" stroke-width="7" stroke-linecap="round"/><path d="M40 42l24 16-8 18Q36 92 14 84q16-14 26-42z" fill="#ffd95c" ${O}/><path d="M37 56l22 14M34 66l-8 16M46 72l-6 13" ${O}/><path d="M82 56l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM22 16l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" fill="#7cc3e6"/>`,
+ bed:`<path d="M10 24v62M90 52v34M10 74h80" ${O}/><rect x="16" y="40" width="26" height="18" rx="8" fill="#fff" ${O}/><path d="M36 74V54q0-8 8-8h36q10 0 10 10v18z" fill="#b48ac6" ${O}/><path d="M36 60h54" stroke="#fff" stroke-width="4"/><path d="M66 12q-6 14 9 18-17 4-19-9 1-7 10-9z" fill="#ffd95c"/>`,
+ home:`<path d="M10 48L50 14l40 34" fill="#c9451f" ${O}/><path d="M20 44v42h60V44L50 18z" fill="#fff6dc" ${O}/><path d="M40 86V58h20v28z" fill="#7cc3e6" ${O}/><circle cx="55" cy="72" r="2.500" fill="#17313a"/><path d="M50 50c-14-9-7-17 0-10 7-7 14 1 0 10z" fill="#f08a7a"/>`,
+ star:`<path d="M50 10l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z" fill="#ffd95c" ${O}/>`,
+ sport:`<circle cx="50" cy="50" r="36" fill="#ff9f6b" ${O}/><path d="M14 50h72M50 14v72M24 25q20 25 0 50M76 25q-20 25 0 50" fill="none" ${O}/>`,
+ music:`<path d="M36 72V22l42-8v50" fill="none" ${O} style="stroke-width:6"/><circle cx="27" cy="74" r="11" fill="#b48ac6" ${O}/><circle cx="69" cy="66" r="11" fill="#b48ac6" ${O}/>`};
+const icon=n=>`<svg viewBox="0 0 100 100" aria-hidden="true">${IC[n]||IC.star}</svg>`;
+let who=0;
 function home(){
- const card=k=>{const e=earned(k),g=stage(e),l=mine(k),n=l.filter(t=>st(t)).length,all=l.length&&l.every(t=>st(t)==='ok'),open=S.coupons.filter(c=>c.kid===k&&!c.used).length;
-  return `<article class="rc ${k?'b':''}"><div class="hero"><div class="pal">${mon(k,g)}</div><div><div class="top"><h2>${esc(S.names[k])}</h2><span class="star" aria-label="모은 별 ${bal(k)}개">${STAR}${bal(k)}</span></div>
-  <div class="mn">${g?(g>1?'다 자란 ':'아기 ')+MON[k]:'무엇이 나올까?'}</div><div class="sub">${g>1?'최고로 자랐어요':`별 ${GROW[g]-e}개 더 모으면 ${g?'자라요':'알이 깨져요'}`}</div>
-  <div class="bar"><i style="width:${l.length?n/l.length*100:0}%"></i></div><div class="sub">오늘 ${l.length}개 중 ${n}개 했어요</div></div></div>
-  <div style="position:relative"><ul>${l.map(t=>{const s=st(t);return `<li><button class="q ${s||''}" role="switch" aria-checked="${!!s}" data-a="tog" data-id="${t.id}"><span class="sw"></span><span><b>${esc(t.title)}</b><small>${[t.time,s==='wait'?'부모님 확인을 기다려요':t.check&&!s?'부모님 확인 필요':''].filter(Boolean).join(' · ')}</small></span><span class="pt">${t.stars?STAR+t.stars:''}</span></button></li>`}).join('')||'<li class="sub" style="padding:24px 0">오늘은 할 일이 없어요.</li>'}</ul>
-  ${all?'<div class="done">오늘 퀘스트 완료</div>':''}</div>
-  <div class="act"><button class="go" data-a="shop" data-k="${k}">별로 바꾸기</button><button class="line" data-a="mine" data-k="${k}">내 쿠폰 ${open}</button>${S.prt.lang==='escpos'?`<button class="line" data-a="plist" data-k="${k}">할 일 출력</button>`:''}</div></article>`};
+ const card=k=>{const e=earned(k),g=stage(e),l=mine(k),n=l.filter(t=>st(t)).length,all=l.length&&l.every(t=>st(t)==='ok'),nx=l.find(t=>!st(t))?.id,open=S.coupons.filter(c=>c.kid===k&&!c.used).length;
+  return `<article class="rc ${k?'b':''}"><button class="hero" data-a="kid" data-k="${k}" aria-label="${esc(S.names[k])} 크게 보기"><span class="pal">${mon(k,g)}</span><span><span class="top"><span class="nm">${esc(S.names[k])}</span><span class="star">${STAR}${bal(k)}</span></span>
+  <span class="bar" style="display:block"><i style="width:${l.length?n/l.length*100:0}%"></i></span><span class="sub ${all?'fin':''}">${all?'오늘 퀘스트 완료!':n===l.length?'부모님 확인을 기다려요':`${l.length-n}개 남았어요`}${g<2?` · 별 ${GROW[g]-e}개 뒤 ${g?'자라요':'알이 깨져요'}`:''}</span></span></button>
+  <div class="g">${l.map(t=>{const s=st(t);return `<button class="c ${s||(t.id===nx?'next':'')}" role="switch" aria-checked="${!!s}" data-a="tog" data-id="${t.id}"><span class="ic">${icon(t.ic)}</span><span><b>${esc(t.title)}</b><small>${s==='wait'?'확인 기다려요':(t.stars?STAR+t.stars:'')+(t.time?' '+t.time:'')}</small></span><span class="sl"><svg class="y" viewBox="0 0 24 24"><path d="M4 13l6 6L20 5"/></svg><svg class="n" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></span>${t.id===nx?`<span class="pal2">${mon(k,g)}</span>`:''}</button>`}).join('')||'<p class="sub">오늘은 할 일이 없어요.</p>'}</div>
+  <div class="act"><button class="go" data-a="shop" data-k="${k}">별로 바꾸기</button><button class="line" data-a="mine" data-k="${k}">내 쿠폰 ${open}</button>${S.prt.lang==='escpos'?`<button class="line" data-a="plist" data-k="${k}">출력</button>`:''}</div></article>`};
+ let go='';const d=new Date();if(S.go.t&&d.getDay()%6){const [h,m]=S.go.t.split(':'),x=h*60+ +m-d.getHours()*60-d.getMinutes();if(x>=0&&x<=120)go=`<div id="go"><span>${esc(S.go.n)}까지 <b>${x}분</b> 남았어요</span><div class="bar"><i style="background:#1c6b4a;width:${100-x/1.2}%"></i></div><span class="sub">${S.go.t}</span></div>`}
  const sum=earned(0)+earned(1);
- return `<div class="kids">${card(0)}${card(1)}</div><section class="fam"><h2>함께 모으기: ${esc(S.goal.title)}</h2><span class="star">${sum} / ${S.goal.n}</span><div class="bar"><i style="width:${Math.min(100,sum/S.goal.n*100)}%"></i></div><span style="grid-column:1/-1">${sum>=S.goal.n?'목표를 이뤘어요! 약속한 날을 정해요.':`${S.goal.n-sum}개만 더 모으면 돼요. 쿠폰을 사도 줄지 않아요.`}</span></section>`;
+ return go+(view==='kid'?`<div class="kids solo" style="grid-template-columns:minmax(0,1fr)">${card(who)}</div>`:`<div class="kids">${card(0)}${card(1)}</div>`)+`<section class="fam"><h2>함께 모으기: ${esc(S.goal.title)}</h2><span class="star">${sum} / ${S.goal.n}</span><div class="bar"><i style="width:${Math.min(100,sum/S.goal.n*100)}%"></i></div>${sum>=S.goal.n?'<span style="grid-column:1/-1">목표를 이뤘어요! 약속한 날을 정해요.</span>':''}</section>`;
 }
+/* 날씨: Open-Meteo (지역만 보냄) */
+const WI={sun:'<circle cx="12" cy="12" r="6" fill="#ffb13d"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2" stroke="#ffb13d" stroke-width="2"/>',cloud:'<path d="M6 19a5 5 0 0 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8z" fill="#9db4bd"/>',rain:'<path d="M6 14a4 4 0 0 1 0-9 7 7 0 0 1 13 2 4 4 0 0 1 0 7z" fill="#7f99a5"/><path d="M8 17l-1 4M13 17l-1 4M18 17l-1 4" stroke="#2f86c0" stroke-width="2"/>',snow:'<path d="M6 14a4 4 0 0 1 0-9 7 7 0 0 1 13 2 4 4 0 0 1 0 7z" fill="#9db4bd"/><g fill="#4aa3d8"><circle cx="7" cy="19" r="2"/><circle cx="13" cy="21" r="2"/><circle cx="18" cy="18" r="2"/></g>'};
+const wk=c=>c<2?'sun':c<50?'cloud':(c>70&&c<78)||c===85||c===86?'snow':'rain';
+async function weather(){const w=$('#wx'),p=REG[S.region];if(!p){w.hidden=true;return}
+ try{const q=`latitude=${p[0]}&longitude=${p[1]}&timezone=Asia%2FSeoul`,get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+  const [f,a]=await Promise.all([get(`https://api.open-meteo.com/v1/forecast?${q}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5`),get(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=pm10,pm2_5`).catch(()=>null)]);
+  const D=f.daily,R=x=>Math.round(+x),lo=R(D.temperature_2m_min[0]),hi=R(D.temperature_2m_max[0]),rp=R(D.precipitation_probability_max[0]),k0=wk(+D.weather_code[0]);
+  let air='';if(a){const g=(v,t)=>t.filter(x=>v>x).length,i=Math.max(g(+a.current.pm2_5,[15,35,75]),g(+a.current.pm10,[30,80,150]));air=`<div class="air" style="background:${['#1d6fb8','#2b7a45','#b35312','#b3261e'][i]}">미세먼지<b>${['좋음','보통','나쁨','매우 나쁨'][i]}</b></div>`}
+  const wear=lo<=0?'두꺼운 겉옷과 장갑을 챙겨요':lo<=9?'따뜻한 겉옷을 입어요':lo<=16?'얇은 겉옷을 챙겨요':hi>=28?'시원하게 입고 물을 챙겨요':'가볍게 입어요';
+  w.innerHTML=`${air}<div class="dd" ${air?'':'style="grid-column:1/-1"'}>${D.time.map((t,i)=>`<div>${i?DN[new Date(t+'T00:00').getDay()]:'오늘'}<svg viewBox="0 0 24 24">${WI[wk(+D.weather_code[i])]}</svg>${R(D.temperature_2m_max[i])}° / ${R(D.temperature_2m_min[i])}°</div>`).join('')}</div><div class="tip" ${air?'':'style="grid-column:1/-1"'}>${rp>=50&&k0!=='snow'?'우산을 챙겨요 · ':k0==='snow'?'눈길 조심해요 · ':''}${wear} <a href="https://open-meteo.com/" target="_blank" rel="noopener">날씨 Open-Meteo</a></div>`;w.hidden=false;
+ }catch{if(!w.innerHTML)w.hidden=true}}
 const row=(a,b)=>`<div class="rw m"><div>${a}</div><div class="act">${b}</div></div>`;
 const tabs={
  ok(){const w=recs().filter(r=>r.s==='wait'),c=S.coupons.filter(c=>!c.used),h=recs().filter(r=>r.s==='ok'&&r.d===today);
-  return `<section><h2>확인 기다리는 일 ${w.length}개</h2>${w.map(r=>row(`<b>${esc(r.title)}</b><div class="sub">${esc(S.names[r.kid])} · ${r.d} ${r.at} · 별 ${r.stars}개</div>`,`<button data-a="appr" data-d="${r.d}" data-id="${r.id}">승인</button><button class="line" data-a="back" data-d="${r.d}" data-id="${r.id}">다시 하기</button>`)).join('')||'<p class="sub">모두 확인했어요.</p>'}</section>
+  return `<section><h2>확인 기다리는 일 ${w.length}개</h2>${w.length>1?'<button data-a="apall">모두 승인</button>':''}${w.map(r=>row(`<b>${esc(r.title)}</b><div class="sub">${esc(S.names[r.kid])} · ${r.d} ${r.at} · 별 ${r.stars}개</div>`,`<button data-a="appr" data-d="${r.d}" data-id="${r.id}">승인</button><button class="line" data-a="back" data-d="${r.d}" data-id="${r.id}">다시 하기</button>`)).join('')||'<p class="sub">모두 확인했어요.</p>'}</section>
   <section><h2>쿠폰 사용 처리</h2><div class="f"><label>쿠폰 번호<input id="cc" autocomplete="off" placeholder="바코드 스캐너로 찍거나 입력"></label><button data-a="usecode">사용 처리</button></div>
   ${c.map(c=>row(`<b>${esc(c.title)}</b><div class="sub">${esc(S.names[c.kid])} · ${c.code} · ${c.d}</div>`,`<button data-a="use" data-id="${c.code}">사용</button><button class="line" data-a="refund" data-id="${c.code}">취소하고 별 돌려주기</button>`)).join('')||'<p class="sub">쓰지 않은 쿠폰이 없어요.</p>'}</section>
   <section><h2>오늘 완료한 일</h2>${h.map(r=>row(`<b>${esc(r.title)}</b><div class="sub">${esc(S.names[r.kid])} · ${r.at} · 별 ${r.stars}개</div>`,`<button class="line" data-a="back" data-d="${r.d}" data-id="${r.id}">완료 취소</button>`)).join('')||'<p class="sub">아직 없어요.</p>'}</section>`},
  task(){const e=S.tasks.find(t=>t.id===edit)||{kid:0,title:'',time:'',stars:1,check:false,days:ALL};
-  return `<section><h2>${edit?'할 일 고치기':'할 일·일정 추가'}</h2><p class="sub">별을 0개로 두면 학원이나 병원 같은 일정으로 쓸 수 있어요. 처음 들어 있는 목록은 예시예요.</p>
+  return `<section><h2>${edit?'할 일 고치기':'할 일·일정 추가'}</h2><p class="sub">별을 0개로 두면 학원이나 병원 같은 일정으로 쓸 수 있어요. 시간을 적지 않으면 목록 순서대로 보여요.</p>
   <div class="f"><label>누구<select id="tk">${S.names.map((n,i)=>`<option value="${i}" ${e.kid===i?'selected':''}>${esc(n)}</option>`).join('')}${edit?'':'<option value="2">둘 다</option>'}</select></label><label>내용<input id="tt" maxlength="30" value="${esc(e.title)}"></label><label>시간 (선택)<input id="tm" type="time" value="${e.time||''}"></label><label>별<input id="ts" type="number" min="0" max="50" value="${e.stars}"></label><label>완료 방식<select id="tc"><option value="0">바로 별 받기</option><option value="1" ${e.check?'selected':''}>부모 확인 뒤 받기</option></select></label></div>
+  <div class="pick" role="group" aria-label="그림">${Object.keys(IC).map(n=>`<label><input type="radio" name="ic" id="ic-${n}" value="${n}" aria-label="${n}" ${(e.ic||'star')===n?'checked':''}><span>${icon(n)}</span></label>`).join('')}</div>
   <div class="days">${ALL.map(i=>`<label><input type="checkbox" id="d${i}" ${e.days.includes(i)?'checked':''}><span>${DN[i]}</span></label>`).join('')}</div>
   <div class="act" style="max-width:420px"><button data-a="tsave">${edit?'고친 내용 저장':'추가'}</button>${edit?'<button class="line" data-a="tcancel">그만두기</button>':''}</div></section>
   ${[0,1].map(k=>`<section><h2>${esc(S.names[k])}</h2>${S.tasks.filter(t=>t.kid===k).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).map(t=>row(`<b>${esc(t.title)}</b><div class="sub">${[t.time,t.days.length===7?'매일':t.days.map(d=>DN[d]).join(' '),'별 '+t.stars+'개',t.check?'부모 확인':''].filter(Boolean).join(' · ')}</div>`,`<button class="line" data-a="tedit" data-id="${t.id}">고치기</button><button class="line" data-a="tdel" data-id="${t.id}">삭제</button>`)).join('')||'<p class="sub">할 일이 없어요.</p>'}</section>`).join('')}`},
@@ -204,14 +278,15 @@ const tabs={
   <div class="msg" id="pm">${esc(pmsg)}</div><img class="tk" id="pv" alt="시험 인쇄 미리보기"></section>
   <section><h2>캠 시험</h2><div class="act" style="max-width:420px;margin:12px 0"><button data-a="cam">캠 켜기</button></div><video id="v" playsinline muted hidden></video><div class="msg" id="cm">캠을 켜고 쿠폰 바코드나 아무 QR을 비춰 보세요.</div></section>`},
  set(){return `<section><h2>아이 이름</h2><div class="f"><label>첫째<input id="n0" maxlength="10" value="${esc(S.names[0])}"></label><label>둘째<input id="n1" maxlength="10" value="${esc(S.names[1])}"></label><button data-a="nsave">저장</button></div></section>
+  <section><h2>날씨와 출발 시간</h2><p class="sub">출발 시간을 넣으면 평일 두 시간 전부터 남은 시간이 보여요. 방학에는 비워 두세요.</p><div class="f"><label>날씨 지역<select id="rg"><option value="">쓰지 않음</option>${Object.keys(REG).map(n=>`<option ${S.region===n?'selected':''}>${n}</option>`).join('')}</select></label><label>출발 이름<input id="gn2" maxlength="12" value="${esc(S.go.n)}"></label><label>출발 시간<input id="gt2" type="time" value="${esc(S.go.t)}"></label><button data-a="wsave">저장</button></div></section>
   <section><h2>PIN과 백업</h2><p class="sub">기록은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 파일 위치를 옮기면 사라질 수 있으니 가끔 백업하세요.</p><div class="act"><button data-a="newpin">PIN 바꾸기</button><button class="line" data-a="exp">백업 파일 저장</button><button class="line" data-a="imp">백업 불러오기</button></div><input id="impf" type="file" accept=".json" hidden></section>`}};
 function parent(){return `<div class="par"><nav>${[['ok','확인'],['task','할 일'],['rew','보상'],['dev','장비 시험'],['set','설정']].map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${tab===k}">${l}</button>`).join('')}</nav>${tabs[tab]()}</div>`}
 function draw(){
  if(!(view==='parent'&&tab==='dev'))camOff();
- $('#app').innerHTML=view==='home'?home():parent();
+ $('#app').innerHTML=view==='parent'?parent():home();$('#hbtn').hidden=view!=='kid';
  const w=recs().filter(r=>r.s==='wait').length;
- $('#pbtn').textContent=view==='home'?'부모 모드'+(w?` (확인 ${w})`:''):'아이 화면으로';
- const d=new Date();$('#now').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${DN[d.getDay()]}요일 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+ $('#pbtn').textContent=view!=='parent'?'부모 모드'+(w?` (확인 ${w})`:''):'아이 화면으로';
+ const d=new Date();$('#now').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${DN[d.getDay()]}요일`;$('#clk').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
  const pv=$('#pv');if(pv)pv.src=ticket('test').toDataURL();
 }
 function pop(h){const d=$('#dlg');d.innerHTML=h;if(!d.open)d.showModal()}
@@ -293,6 +368,8 @@ const showC=c=>{pop(`<h2>${esc(c.title)}</h2><p class="sub">부모님께 이 쿠
 const num=(s,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(+$(s).value)||0));
 const A={
  parent(){if(view==='parent'){view='home';return draw()}if(!S.pin)return setPin(enter);askPin('부모 PIN',(v,d)=>{if(v===S.pin){d.close();enter()}else toast('PIN이 달라요.')})},
+ home(){view='home';draw()},kid({k}){who=+k;view='kid';draw();scrollTo(0,0)},
+ apall(){recs().filter(r=>r.s==='wait').forEach(r=>S.log[r.d][r.id].s='ok');save();draw()},
  tog({id}){const t=S.tasks.find(t=>t.id===id),L=S.log[today]??={},r=L[id];
   if(!r){const n=new Date();L[id]={s:t.check?'wait':'ok',stars:t.stars,kid:t.kid,title:t.title,at:n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')};
    if(!t.check&&t.stars)toast(`별 ${t.stars}개를 받았어요!`)}
@@ -316,7 +393,7 @@ const A={
  use({id}){useC(id)},
  refund({id}){S.coupons=S.coupons.filter(c=>c.code!==id);save();draw();toast('쿠폰을 취소하고 별을 돌려줬어요.')},
  tsave(){const title=$('#tt').value.trim(),days=ALL.filter(i=>$('#d'+i).checked),k=+$('#tk').value;if(!title)return toast('내용을 적어 주세요.');if(!days.length)return toast('요일을 하나 이상 골라 주세요.');
-  const o={title,time:$('#tm').value,stars:num('#ts',0,50),check:$('#tc').value==='1',days};
+  const o={title,time:$('#tm').value,stars:num('#ts',0,50),check:$('#tc').value==='1',days,ic:$('input[name=ic]:checked').value};
   if(edit)Object.assign(S.tasks.find(t=>t.id===edit),o,{kid:k});else(k===2?[0,1]:[k]).forEach(kid=>S.tasks.push({id:uid(),kid,...o}));edit=null;save();draw();toast('저장했어요.')},
  tedit({id}){edit=id;draw();scrollTo(0,0)},tcancel(){edit=null;draw()},
  tdel({id}){const t=S.tasks.find(t=>t.id===id);pop(`<h2>할 일 삭제</h2><p>'${esc(t.title)}'을 목록에서 지울까요? 이미 받은 별은 그대로 남아요.</p><div class="btns"><button class="line" data-a="close">아니요</button><button class="red" data-a="tdel2" data-id="${id}">삭제</button></div>`)},
@@ -325,6 +402,7 @@ const A={
  rdel({id}){S.rewards=S.rewards.filter(r=>r.id!==id);save();draw()},
  gsave(){S.goal={title:$('#gt').value.trim()||'함께할 일',n:num('#gn',1,99999)};save();draw();toast('저장했어요.')},
  nsave(){S.names=[$('#n0').value.trim()||'첫째',$('#n1').value.trim()||'둘째'];save();draw();toast('저장했어요.')},
+ wsave(){S.region=$('#rg').value;S.go={n:$('#gn2').value.trim()||'학교 출발',t:$('#gt2').value};save();draw();$('#wx').innerHTML='';weather();toast('저장했어요.')},
  newpin(){setPin(()=>toast('PIN을 바꿨어요.'))},
  async usb(){if(!navigator.usb)return pm('이 브라우저는 USB 직접 연결을 지원하지 않아요. 크롬에서 열어 주세요.');try{await openUsb(await navigator.usb.requestDevice({filters:[]}))}catch(e){pm(why(e))}},
  async ser(){if(!navigator.serial)return pm('이 브라우저는 시리얼 연결을 지원하지 않아요. 크롬에서 열어 주세요.');try{const p=await navigator.serial.requestPort();await p.open({baudRate:S.prt.baud});dev={send:async b=>{const w=p.writable.getWriter();try{await w.write(b)}finally{w.releaseLock()}}};pm(`시리얼 연결됨 (속도 ${S.prt.baud}). 글자가 깨지면 새로고침한 뒤 속도를 바꿔 다시 연결해 보세요.`)}catch(e){pm(why(e))}},
@@ -337,9 +415,12 @@ document.addEventListener('click',e=>{idle=Date.now();const b=e.target.closest('
 document.addEventListener('keydown',e=>{idle=Date.now();if(e.key==='Enter'&&e.target.id==='cc')A.usecode()});
 document.addEventListener('change',async e=>{
  if(e.target.matches('[data-p]')){S.prt={lang:$('#pl').value,w:num('#pw',24,104),h:$('#ph')?num('#ph',20,150):S.prt.h,baud:+$('#pb').value};save();draw()}
- if(e.target.id==='impf'&&e.target.files[0])try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.tasks)||!Array.isArray(j.coupons)||!j.log)throw 0;S=Object.assign(fresh(),j,{pin:S.pin});save();draw();toast('백업을 불러왔어요.')}catch{toast('이 앱의 백업 파일이 아니에요.')}});
-setInterval(()=>{const n=day();if(n!==today){today=n;$('#dlg').close()}if(view==='parent'&&Date.now()-idle>180000&&!cam){view='home';$('#dlg').close();draw()}else if(view==='home')draw()},20000);
-draw();
+ if(e.target.id==='impf'&&e.target.files[0])try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.tasks)||!Array.isArray(j.coupons)||!j.log)throw 0;S=Object.assign(fresh(),up(j),{pin:S.pin});save();draw();toast('백업을 불러왔어요.')}catch{toast('이 앱의 백업 파일이 아니에요.')}});
+setInterval(()=>{const n=day();if(n!==today){today=n;$('#dlg').close()}if(view==='parent'&&Date.now()-idle>180000&&!cam){view='home';$('#dlg').close();draw()}else if(view==='kid'&&Date.now()-idle>120000){view='home';draw()}else if(view!=='parent'){const a=document.activeElement?.dataset?.id;draw();if(a)document.querySelector(`[data-a=tog][data-id="${a}"]`)?.focus()}},20000);
+if([11,0,1].includes(new Date().getMonth()))for(let i=0;i<14;i++){const e=document.createElement('i');e.className='sn';e.style.cssText=`left:${i*7.2}%;animation-duration:${9+i*5%8}s;animation-delay:-${i*3.7}s`;document.body.append(e)}
+/* 설정 링크: #setup=첫째이름,둘째이름,지역 — 이 기기에만 저장되고 주소에서 바로 지워진다 */
+if(location.hash.startsWith('#setup='))try{const [a,b,c]=decodeURIComponent(location.hash.slice(7)).split(',').map(x=>x.trim().slice(0,10));if(a&&b)S.names=[a,b];if(REG[c])S.region=c;save();history.replaceState(null,'',location.pathname);toast('이름과 지역을 저장했어요.')}catch{}
+draw();weather();setInterval(weather,18e5);
 for(const k of [0,1])$('#l'+k).innerHTML=mon(k,stage(earned(k)));
 const L=$('#load'),bye=()=>{if(!L.isConnected)return;L.classList.add('off');setTimeout(()=>L.remove(),400)};
 L.addEventListener('click',bye);setTimeout(()=>{const e=$('#lt');if(e)e.textContent='퀘스트 지도를 펼치고 있어요'},1200);setTimeout(bye,2700);
