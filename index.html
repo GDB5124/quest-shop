@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>우리집 퀘스트 탐험대</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&family=Noto+Serif+KR:wght@300;500&display=swap">
 <style>
 :root{--bg:#8fd6ee;--paper:#fffdf6;--ink:#17313a;--soft:#4f656b;--red:#c9451f;--line:#d5e2d6;--k0:#7a2e8e;--k1:#00707a}
 *{box-sizing:border-box;min-width:0}
@@ -115,7 +115,7 @@ header{padding-top:16px}
 .lb i{display:block;height:100%;width:0;border-radius:8px;background:#ffd95c;animation:fill 2.4s ease-in-out forwards}
 @keyframes fill{35%{width:40%}60%{width:55%}to{width:100%}}
 @media(prefers-reduced-motion:reduce){.lb i{width:100%}}
-@media print{#land{display:none}}
+@media print{#land,#sv{display:none}}
 </style>
 <svg id="land" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#a5dcae" d="M0 170Q220 20 480 150T1200 90V400H0z"/><path fill="#76c486" d="M0 250Q300 130 640 240T1200 200V400H0z"/><path fill="#4da868" d="M0 330Q420 240 760 320T1200 300V400H0z"/></svg>
 <div id="load" role="status"><svg viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#3f8f78" d="M0 150Q260 0 560 130T1200 70V400H0z"/><path fill="#2c7a5c" d="M0 230Q380 110 700 210T1200 170V400H0z"/><path fill="#1c5f45" d="M0 320Q420 250 760 310T1200 290V400H0z"/></svg>
@@ -167,6 +167,23 @@ header h1{font-size:18px}
 <main id="app"></main>
 <dialog id="dlg"></dialog>
 <dialog id="pin"></dialog>
+<style>
+#sv{position:fixed;inset:0;z-index:30;background:#0c0a0a;overflow:hidden;cursor:none;opacity:0;transition:opacity 1.6s}
+#sv.on{opacity:1}
+#stg{position:absolute;left:50%;bottom:0;width:max(100vw,160vh);aspect-ratio:1.6;transform:translateX(-50%)}
+#stg>*{position:absolute}#stg>svg{inset:0;width:100%;height:100%}
+#fire{left:36%;top:50.5%;width:28%;height:33.5%}
+.gl{pointer-events:none;border-radius:50%}
+#g1{left:14%;top:26%;width:72%;height:94%;background:radial-gradient(closest-side,#ff8a2e5c,#ff6a1a26 48%,#ff6a1a00)}
+#g2{left:31%;top:82%;width:38%;height:22%;background:radial-gradient(closest-side,#ffa04a80,#ff7a2200)}
+#sv .sp{left:50%;top:80%;width:4px;height:4px;border-radius:50%;background:#ffc46b;opacity:0;animation:spk linear infinite}
+@keyframes spk{0%{opacity:0;transform:none}12%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate(var(--x),-24vh)}}
+.em{animation:em 2.6s ease-in-out infinite alternate}@keyframes em{from{opacity:.55}}
+#sc{position:absolute;left:0;right:0;top:5.5vh;text-align:center;color:#f4dfc0;font-family:'Noto Serif KR',serif;transition:transform 4s}
+#sc b{display:block;font-weight:300;font-size:clamp(64px,13.5vh,150px);line-height:1.05;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#sc span{font-size:clamp(16px,2.5vh,26px);font-weight:500;color:#cfae85}
+</style>
+<div id="sv" hidden role="img" aria-label="벽난로 대기화면. 누르면 돌아가요."><div id="stg"></div><div id="sc"><b></b><span></span></div></div>
 <div id="toast" role="status" hidden></div>
 <img id="pr" alt="">
 <script>
@@ -181,7 +198,7 @@ const T=(kid,title,ic,stars=1,check=false)=>({id:uid(),kid,title,ic,time:'',star
 const BOARD=[['매일성경','bible'],['구몬','pencil',2,true],['English','abc',2,true],['독서','book'],['내일을 준비해요','bag'],['혼자서 씻어요','wash'],['멋지게 준비해요','shirt'],['흔적을 남기지 않아요','broom'],['잠자리 정리','bed'],['잘 다녀왔습니다','home']];
 const board=()=>[...[0,1,2,4,5,6,7,3,8,9].map(i=>T(0,...BOARD[i])),...BOARD.map(b=>T(1,...b))];
 const rewards=()=>[['간식 고르기',15],['저녁 메뉴 결정권',30],['30분 늦게 자기',40],['주말 나들이 장소 고르기',100]].map(([title,cost])=>({id:uid(),title,cost}));
-const fresh=()=>({v:2,names:['첫째','둘째'],pin:'',region:'',go:{t:'',n:'학교 출발'},goal:{title:'가족 나들이',n:300},tasks:board(),rewards:rewards(),log:{},coupons:[],prt:{lang:'escpos',w:48,h:30,baud:9600}});
+const fresh=()=>({v:2,names:['첫째','둘째'],pin:'',region:'',go:{t:'',n:'학교 출발'},goal:{title:'가족 나들이',n:300},tasks:board(),rewards:rewards(),log:{},coupons:[],sv:{m:3,snd:0},prt:{lang:'escpos',w:48,h:30,baud:9600}});
 /* 첫 버전의 예시 목록을 그대로 쓰던 기기만 새 목록으로 바꾼다 */
 const OLD=['이불 정리','문제집 두 쪽','책 30분 읽기','내 방 정리','수학 한 쪽','책 20분 읽기','장난감 제자리'];
 function up(j){if(j.v)return j;const f=fresh();if(j.tasks?.every(t=>OLD.includes(t.title))){j.tasks=f.tasks;if(j.goal?.n===150)j.goal.n=300;if(j.rewards?.map(r=>r.cost).join()==='10,20,25,60')j.rewards=f.rewards}j.v=2;return j}
@@ -245,12 +262,14 @@ function home(){
 /* 날씨: Open-Meteo (지역만 보냄) */
 const WI={sun:'<circle cx="12" cy="12" r="6" fill="#ffb13d"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2" stroke="#ffb13d" stroke-width="2"/>',cloud:'<path d="M6 19a5 5 0 0 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8z" fill="#9db4bd"/>',rain:'<path d="M6 14a4 4 0 0 1 0-9 7 7 0 0 1 13 2 4 4 0 0 1 0 7z" fill="#7f99a5"/><path d="M8 17l-1 4M13 17l-1 4M18 17l-1 4" stroke="#2f86c0" stroke-width="2"/>',snow:'<path d="M6 14a4 4 0 0 1 0-9 7 7 0 0 1 13 2 4 4 0 0 1 0 7z" fill="#9db4bd"/><g fill="#4aa3d8"><circle cx="7" cy="19" r="2"/><circle cx="13" cy="21" r="2"/><circle cx="18" cy="18" r="2"/></g>'};
 const wk=c=>c<2?'sun':c<50?'cloud':(c>70&&c<78)||c===85||c===86?'snow':'rain';
-async function weather(){const w=$('#wx'),p=REG[S.region];if(!p){w.hidden=true;return}
+let wxl='';
+async function weather(){wxl='';const w=$('#wx'),p=REG[S.region];if(!p){w.hidden=true;return}
  try{const q=`latitude=${p[0]}&longitude=${p[1]}&timezone=Asia%2FSeoul`,get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
   const [f,a]=await Promise.all([get(`https://api.open-meteo.com/v1/forecast?${q}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5`),get(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=pm10,pm2_5`).catch(()=>null)]);
   const D=f.daily,R=x=>Math.round(+x),lo=R(D.temperature_2m_min[0]),hi=R(D.temperature_2m_max[0]),rp=R(D.precipitation_probability_max[0]),k0=wk(+D.weather_code[0]);
   let air='';if(a){const g=(v,t)=>t.filter(x=>v>x).length,i=Math.max(g(+a.current.pm2_5,[15,35,75]),g(+a.current.pm10,[30,80,150]));air=`<div class="air" style="background:${['#1d6fb8','#2b7a45','#b35312','#b3261e'][i]}">미세먼지<b>${['좋음','보통','나쁨','매우 나쁨'][i]}</b></div>`}
   const wear=lo<=0?'두꺼운 겉옷과 장갑을 챙겨요':lo<=9?'따뜻한 겉옷을 입어요':lo<=16?'얇은 겉옷을 챙겨요':hi>=28?'시원하게 입고 물을 챙겨요':'가볍게 입어요';
+  wxl=`${S.region} ${hi}° / ${lo}°`;
   w.innerHTML=`${air}<div class="dd" ${air?'':'style="grid-column:1/-1"'}>${D.time.map((t,i)=>`<div>${i?DN[new Date(t+'T00:00').getDay()]:'오늘'}<svg viewBox="0 0 24 24">${WI[wk(+D.weather_code[i])]}</svg>${R(D.temperature_2m_max[i])}° / ${R(D.temperature_2m_min[i])}°</div>`).join('')}</div><div class="tip" ${air?'':'style="grid-column:1/-1"'}>${rp>=50&&k0!=='snow'?'우산을 챙겨요 · ':k0==='snow'?'눈길 조심해요 · ':''}${wear} <a href="https://open-meteo.com/" target="_blank" rel="noopener">날씨 Open-Meteo</a></div>`;w.hidden=false;
  }catch{if(!w.innerHTML)w.hidden=true}}
 const row=(a,b)=>`<div class="rw m"><div>${a}</div><div class="act">${b}</div></div>`;
@@ -279,6 +298,7 @@ const tabs={
   <section><h2>캠 시험</h2><div class="act" style="max-width:420px;margin:12px 0"><button data-a="cam">캠 켜기</button></div><video id="v" playsinline muted hidden></video><div class="msg" id="cm">캠을 켜고 쿠폰 바코드나 아무 QR을 비춰 보세요.</div></section>`},
  set(){return `<section><h2>아이 이름</h2><div class="f"><label>첫째<input id="n0" maxlength="10" value="${esc(S.names[0])}"></label><label>둘째<input id="n1" maxlength="10" value="${esc(S.names[1])}"></label><button data-a="nsave">저장</button></div></section>
   <section><h2>날씨와 출발 시간</h2><p class="sub">출발 시간을 넣으면 평일 두 시간 전부터 남은 시간이 보여요. 방학에는 비워 두세요.</p><div class="f"><label>날씨 지역<select id="rg"><option value="">쓰지 않음</option>${Object.keys(REG).map(n=>`<option ${S.region===n?'selected':''}>${n}</option>`).join('')}</select></label><label>출발 이름<input id="gn2" maxlength="12" value="${esc(S.go.n)}"></label><label>출발 시간<input id="gt2" type="time" value="${esc(S.go.t)}"></label><button data-a="wsave">저장</button></div></section>
+  <section><h2>대기화면</h2><p class="sub">아무도 만지지 않으면 벽난로 화면이 켜져요. 화면을 누르면 돌아와요.</p><div class="f"><label>켜지는 시간<select id="svm">${[[0,'쓰지 않음'],[1,'1분 뒤'],[3,'3분 뒤'],[5,'5분 뒤'],[10,'10분 뒤']].map(([v,l])=>`<option value="${v}" ${S.sv.m===v?'selected':''}>${l}</option>`).join('')}</select></label><label>장작 소리<select id="svs"><option value="0">끄기</option><option value="1" ${S.sv.snd?'selected':''}>켜기</option></select></label><button data-a="svsave">저장</button><button class="line" data-a="svnow">지금 보기</button></div></section>
   <section><h2>PIN과 백업</h2><p class="sub">기록은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 파일 위치를 옮기면 사라질 수 있으니 가끔 백업하세요.</p><div class="act"><button data-a="newpin">PIN 바꾸기</button><button class="line" data-a="exp">백업 파일 저장</button><button class="line" data-a="imp">백업 불러오기</button></div><input id="impf" type="file" accept=".json" hidden></section>`}};
 function parent(){return `<div class="par"><nav>${[['ok','확인'],['task','할 일'],['rew','보상'],['dev','장비 시험'],['set','설정']].map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${tab===k}">${l}</button>`).join('')}</nav>${tabs[tab]()}</div>`}
 function draw(){
@@ -362,6 +382,82 @@ async function camOn(){const say=m=>{const e=$('#cm');if(e)e.textContent=m};
   while(cam===me){try{const r=await det.detect(v);if(r[0])say('읽었어요: '+r[0].rawValue)}catch{}await new Promise(r=>setTimeout(r,300))}
  }catch(e){say(e.name==='NotAllowedError'?'캠 사용이 막혀 있어요. 주소창 왼쪽 아이콘에서 카메라를 허용해 주세요.':'캠을 켜지 못했어요. '+e.name)}}
 
+/* ---------- 벽난로 대기화면 ---------- */
+let sv=null,wake=null;
+const ROOM=()=>{const pan=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#0f1b1a" stroke-width="7"/><rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h-10}" fill="none" stroke="#38504a" stroke-width="2"/>`;
+ let fl='';for(let i=-2;i<24;i++)for(let j=0;j<4;j++){const x=i*80+(j%2)*40,y=868+j*36;fl+=`<path d="M${x} ${y+36}L${x+40} ${y}h34l-40 36z" fill="${['#3a2417','#432a1b','#33200f','#4a2f1e'][(i*7+j*3+40)%4]}"/><path d="M${x+74} ${y}l40 36h-34l-40-36z" fill="${['#2f1d12','#3d2618','#38220f','#2b1a10'][(i*5+j+40)%4]}"/>`}
+ let br='';for(let j=0;j<9;j++)for(let i=0;i<8;i++){const x=560+i*68-(j%2)*34;br+=`<rect x="${x}" y="${516+j*38}" width="65" height="35" rx="2" fill="${['#2b1612','#331b15','#241310','#3a2018'][(i*3+j*5)%4]}"/>`}
+ const hr=new Date().getHours(),mo=new Date().getMonth(),win=mo===11||mo<2,sky=hr>=8&&hr<17?['#86aecb','#dfe9ef']:hr===7||hr===17||(hr===18&&mo>2&&mo<9)?['#4a5b8c','#f0a878']:['#101c33','#38506f'];let sn='';if(win)for(let i=0;i<34;i++)sn+=`<circle cx="${176+i*53%176}" cy="${130+i*89%560}" r="${1.5+i%3}" fill="#dfeaf5" opacity="${.35+i%4*.15}"/>`;
+ return `<svg viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true"><defs>
+ <linearGradient id="wl" x2="0" y2="1"><stop stop-color="#14211f"/><stop offset="1" stop-color="#253834"/></linearGradient>
+ <linearGradient id="mb" x2="0" y2="1"><stop stop-color="#4a4442"/><stop offset="1" stop-color="#2a2524"/></linearGradient>
+ <linearGradient id="ms" x2="0" y2="1"><stop stop-color="#746a64"/><stop offset="1" stop-color="#3c3533"/></linearGradient>
+ <linearGradient id="nt" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+ <linearGradient id="cu"><stop stop-color="#3f1a1c"/><stop offset=".5" stop-color="#5c2628"/><stop offset="1" stop-color="#2b1113"/></linearGradient>
+ <linearGradient id="lt" x1="1" x2="0"><stop stop-color="#241a15"/><stop offset="1" stop-color="#7a4a2b"/></linearGradient>
+ <radialGradient id="fb" cx=".5" cy=".95" r=".8"><stop stop-color="#a5400f" stop-opacity=".75"/><stop offset="1" stop-color="#120807" stop-opacity=".55"/></radialGradient>
+ <linearGradient id="br2" x2="0" y2="1"><stop stop-color="#e0b36a"/><stop offset="1" stop-color="#7d5524"/></linearGradient>
+ <clipPath id="bx"><rect x="560" y="520" width="480" height="332"/></clipPath></defs>
+ <rect width="1600" height="870" fill="url(#wl)"/>
+ ${pan(30,60,90,700)}${pan(446,40,708,372)}${pan(1210,60,250,660)}${pan(1490,60,90,700)}
+ <rect y="0" width="1600" height="22" fill="#0e1716"/><rect y="22" width="1600" height="5" fill="#3a514b"/><rect y="812" width="1600" height="56" fill="#111b1a"/><rect y="812" width="1600" height="4" fill="#3a514b"/>
+ <rect x="150" y="96" width="224" height="640" fill="#0c1312"/><rect x="162" y="108" width="200" height="616" fill="url(#nt)"/><path d="M162 640q50-50 100-22t100-30v136H162z" fill="${win?(hr>=8&&hr<17?'#f4f8fa':'#8ea4bd'):'#4c6b52'}"/><path d="M196 640l18-70 18 70zM214 616l20-84 20 84zM300 628l22-96 22 96z" fill="#1d3040"/>${sn}
+ <path d="M262 108v616M162 300h200M162 510h200" stroke="#0c1312" stroke-width="10"/>
+ <path d="M110 80h76q8 380-34 760H96z" fill="url(#cu)"/><path d="M338 80h84l22 760h-66q-46-380-40-760z" fill="url(#cu)"/><path d="M132 84q6 380-8 752M158 84q4 380-22 752M366 84q0 380 34 752M394 84q4 380 28 752" stroke="#220c0e" stroke-width="5" fill="none"/><rect x="92" y="70" width="368" height="11" rx="5" fill="url(#br2)"/><circle cx="92" cy="75" r="11" fill="#c08f45"/><circle cx="460" cy="75" r="11" fill="#c08f45"/>
+ <rect y="868" width="1600" height="132" fill="#2b1a10"/>${fl}<path d="M0 868h1600v10H0z" fill="#000" opacity=".35"/>
+ <ellipse cx="800" cy="985" rx="520" ry="66" fill="#4b2022"/><ellipse cx="800" cy="985" rx="490" ry="56" fill="none" stroke="#b08a55" stroke-width="4"/><ellipse cx="800" cy="985" rx="465" ry="48" fill="none" stroke="#7a3a34" stroke-width="8"/>
+ <rect x="470" y="474" width="660" height="386" fill="url(#mb)"/><path d="M480 560q34 60 14 130t44 150M1062 540q50 70 26 150t30 140M500 500q120 14 240-8M880 490q90 20 220 4M520 610l18 60M1080 640l24 40" fill="none" stroke="#a99a8e" stroke-width="2" opacity=".5"/>
+ <path d="M548 852V510h504v342" fill="none" stroke="#1a1514" stroke-width="8"/><path d="M541 852V503h518v349" fill="none" stroke="#c69a55" stroke-width="3"/>
+ <rect x="484" y="520" width="44" height="312" fill="none" stroke="#7d726a" stroke-width="2"/><rect x="1072" y="520" width="44" height="312" fill="none" stroke="#7d726a" stroke-width="2"/>
+ <path d="M452 452h696l-14 24H466z" fill="#2f2927"/><rect x="436" y="430" width="728" height="24" rx="3" fill="url(#ms)"/><rect x="436" y="430" width="728" height="3" fill="#a3978e"/>
+ <rect x="410" y="850" width="780" height="26" rx="3" fill="url(#ms)"/><rect x="410" y="872" width="780" height="14" fill="#1d1817"/>
+ <g clip-path="url(#bx)"><rect x="560" y="520" width="480" height="332" fill="#160c0a"/>${br}<rect x="560" y="520" width="480" height="332" fill="url(#fb)"/><path d="M560 520h34v332h-34zM1006 520h34v332h-34z" fill="#080403" opacity=".55"/></g>
+ <g><path d="M484 430v-66h20v66zM516 430v-96h20v96zM548 430v-48h20v48z" fill="#e8d6b8"/><path d="M478 430h96v-7h-96z" fill="url(#br2)"/><g class="em"><path d="M494 362q-9-14 0-28 9 14 0 28zM526 332q-9-14 0-28 9 14 0 28zM558 380q-9-14 0-28 9 14 0 28z" fill="#ffd88a"/></g>
+ <path d="M1060 430q-26-34-8-62 8-12 6-24h24q-2 12 6 24 18 28-8 62z" fill="#8fa39a"/><path d="M1060 430q-26-34-8-62 8-12 6-24h8q-2 14-6 26-10 28 10 60z" fill="#c9d3c6"/><path d="M1070 344q-8-70-52-120M1070 344q6-90 44-140M1070 344q-2-70-6-150M1040 262q-20-4-32-18M1092 262q20-6 40-4M1066 250q12-16 28-22" fill="none" stroke="#5d4631" stroke-width="4" stroke-linecap="round"/><g fill="#e9c9b0"><circle cx="1018" cy="224" r="7"/><circle cx="1008" cy="244" r="6"/><circle cx="1114" cy="204" r="7"/><circle cx="1132" cy="258" r="6"/><circle cx="1064" cy="194" r="7"/><circle cx="1094" cy="228" r="6"/><circle cx="1046" cy="282" r="5"/><circle cx="1084" cy="290" r="5"/></g></g>
+ <g><path d="M1226 640q-6-150 40-184 70-34 150-6 40 20 44 120l8 130z" fill="url(#lt)"/><path d="M1262 640q0-130 26-156 60-24 112 0 30 30 30 156z" fill="#5f3920"/><g fill="#38200f"><circle cx="1310" cy="530" r="5"/><circle cx="1346" cy="524" r="5"/><circle cx="1382" cy="530" r="5"/><circle cx="1328" cy="574" r="5"/><circle cx="1364" cy="574" r="5"/></g><path d="M1240 690h214v80h-214z" fill="#4a2b18"/><rect x="1236" y="654" width="196" height="52" rx="22" fill="#85522f"/><path d="M1196 640q0-34 34-34t34 34v162h-68z" fill="#7a4a2b"/><path d="M1196 640q0-34 34-34v196h-34z" fill="#a0653a"/><path d="M1424 640q0-34 32-34t32 34v162h-64z" fill="#3c2414"/><path d="M1212 802h14l-4 72h-8zM1456 802h16l-4 72h-8z" fill="#1b100a"/><path d="M1260 650q40 26 110-2l14 116q-50 26-120 4z" fill="#d3bfa0"/><path d="M1290 662l6 108M1326 664l4 112M1360 656l10 112" stroke="#a88f6c" stroke-width="4"/></g></svg>`};
+const LOGS=`<svg viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true"><path class="em" d="M632 838q40-26 84-16t84-8 84 8 84 16v12H632z" fill="#ff6a1c"/><path d="M640 846q160-22 320 0v6H640z" fill="#3a130a"/>
+ <g><path d="M640 806l270-26q14 14 6 40l-270 22z" fill="#38211a"/><path d="M640 806l270-26 6 8-272 28z" fill="#7a3a1c"/><ellipse cx="912" cy="800" rx="13" ry="21" fill="#b5774a"/><ellipse cx="912" cy="800" rx="7" ry="12" fill="none" stroke="#7b4526" stroke-width="3"/>
+ <path d="M690 780l276 28q-6 28-20 36l-262-30q-6-18 6-34z" fill="#2b1813"/><path d="M690 780l276 28-3 9-276-29z" fill="#9c4a1e"/><ellipse cx="688" cy="798" rx="12" ry="19" fill="#c48a58"/><ellipse cx="688" cy="798" rx="6" ry="11" fill="none" stroke="#7b4526" stroke-width="3"/>
+ <path d="M716 764l166-22q14 12 8 36l-164 20q-14-14-10-34z" fill="#33201a"/><path d="M716 764l166-22 5 9-170 23z" fill="#a8521f"/><ellipse cx="884" cy="760" rx="11" ry="18" fill="#bd8150"/></g>
+ <g class="em" stroke="#ff8a32" stroke-width="4" stroke-linecap="round"><path d="M744 822l40 4M812 830l30 3M860 790l26-3M770 790l34-4M700 834l22-2"/></g>
+ <path d="M612 852v-46M988 852v-46M604 852h392" stroke="#0c0908" stroke-width="11" stroke-linecap="round"/><circle cx="612" cy="796" r="13" fill="#d0a052"/><circle cx="988" cy="796" r="13" fill="#d0a052"/><circle cx="608" cy="792" r="4" fill="#ffeabf"/><circle cx="984" cy="792" r="4" fill="#ffeabf"/></svg>`;
+const FS=`precision highp float;uniform vec2 r;uniform float t;
+float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float f(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
+void main(){vec2 u=gl_FragCoord.xy/r;float x=(u.x-.5)*2.,y=u.y;
+ vec2 q=vec2(x*2.3,y*1.7-t*1.05);float w=f(q*1.4+vec2(0.,-t*.35));x+=(w-.47)*.55*y;
+ float tongue=n(vec2(x*3.2+4.,t*.55))*.55+n(vec2(x*6.5-t*.2,t*.9))*.25;
+ float env=(1.-pow(abs(x)*1.18,2.4))*(.42+tongue*.75);
+ float d=f(vec2(x*4.2,y*2.6-t*1.9)+w*1.3);
+ float v=env-y*1.02+(d-.5)*(.22+y*.95);
+ float i=smoothstep(0.,.62,v);
+ vec3 c=mix(vec3(.55,.06,.01),vec3(1.,.36,.04),smoothstep(.0,.38,i));c=mix(c,vec3(1.,.72,.22),smoothstep(.34,.72,i));c=mix(c,vec3(1.,.95,.72),smoothstep(.74,1.,i));
+ float a=smoothstep(0.,.3,i)*smoothstep(1.,.8,abs(u.x-.5)*2.)*smoothstep(1.,.86,y);gl_FragColor=vec4(c*a,a);}`;
+function flame(c){const g=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!g)return null;
+ const pr=g.createProgram();for(const [k,src] of [[g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'],[g.FRAGMENT_SHADER,FS]]){const s=g.createShader(k);g.shaderSource(s,src);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))return null;g.attachShader(pr,s)}
+ g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return null;g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
+ g.viewport(0,0,c.width,c.height);g.uniform2f(g.getUniformLocation(pr,'r'),c.width,c.height);const T=g.getUniformLocation(pr,'t');
+ return {draw(t){g.uniform1f(T,t);g.drawArrays(g.TRIANGLES,0,3)},end(){g.getExtension('WEBGL_lose_context')?.loseContext()}}}
+function crackle(){try{const a=new AudioContext(),L=a.sampleRate*4,b=a.createBuffer(1,L,a.sampleRate),d=b.getChannelData(0);let z=0;for(let i=0;i<L;i++){z=(z+.02*(Math.random()*2-1))/1.02;d[i]=z*3*Math.min(1,i/4000,(L-i)/4000)}
+ const n=a.createBufferSource(),g=a.createGain();n.buffer=b;n.loop=true;g.gain.value=.12;n.connect(g).connect(a.destination);n.start();let to;
+ const pop=()=>{const m=Math.floor(a.sampleRate*.03),pb=a.createBuffer(1,m,a.sampleRate),q=pb.getChannelData(0);for(let i=0;i<m;i++)q[i]=(Math.random()*2-1)*Math.exp(-i/m*9);const s=a.createBufferSource(),v=a.createGain(),f=a.createBiquadFilter();s.buffer=pb;f.type='bandpass';f.frequency.value=900+Math.random()*2600;v.gain.value=.08+Math.random()*.3;s.connect(f).connect(v).connect(a.destination);s.start();to=setTimeout(pop,60+Math.random()**3*1500)};pop();
+ return ()=>{clearTimeout(to);a.close()}}catch{return ()=>{}}}
+function svClock(){const d=new Date(),c=$('#sc');if(!c)return;c.querySelector('b').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;c.querySelector('span').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${DN[d.getDay()]}요일${wxl?' · '+wxl:''}`;const m=d.getMinutes();c.style.transform=`translate(${Math.sin(m)*10}px,${Math.cos(m*1.7)*7}px)`}
+function svOn(){if(sv)return;$('#dlg').close();$('#pin').close();camOff();view='home';draw();
+ const o=$('#sv');$('#stg').innerHTML=ROOM()+'<canvas id="fire" width="360" height="270"></canvas>'+LOGS+'<div class="gl" id="g1"></div><div class="gl" id="g2"></div>'+Array.from({length:7},(_,i)=>`<i class="sp" style="left:${43+i*2.3}%;--x:${(i%2?1:-1)*(8+i*5)}px;animation-duration:${2.6+i*.7}s;animation-delay:-${i*1.3}s"></i>`).join('');
+ o.hidden=false;o.offsetWidth;o.classList.add('on');svClock();
+ const F=flame($('#fire')),still=matchMedia('(prefers-reduced-motion:reduce)').matches,g1=$('#g1'),g2=$('#g2'),t0=performance.now();let last=0;
+ sv={F,snd:S.sv.snd?crackle():null,ck:setInterval(svClock,5000),raf:0};
+ const step=n=>{if(!sv)return;if(n-last>32){last=n;const t=(n-t0)/1000+20;F?.draw(t);const k=.8+.1*Math.sin(t*5.3)*Math.sin(t*2.1)+.1*Math.sin(t*1.3);g1.style.opacity=k;g2.style.opacity=k*.95}if(!still)sv.raf=requestAnimationFrame(step)};sv.raf=requestAnimationFrame(step)}
+function svOff(){if(!sv)return;cancelAnimationFrame(sv.raf);clearInterval(sv.ck);sv.snd?.();sv.F?.end();sv=null;idle=Date.now();const o=$('#sv');o.classList.remove('on');draw();setTimeout(()=>{if(!sv){o.hidden=true;$('#stg').innerHTML=''}},500)}
+$('#sv').addEventListener('click',e=>{e.stopPropagation();svOff()});
+addEventListener('keydown',e=>{if(sv){e.preventDefault();e.stopImmediatePropagation();svOff()}},true);
+for(const x of ['pointerdown','wheel','input'])addEventListener(x,()=>{idle=Date.now()},{passive:true,capture:true});
+/* 앱이 떠 있는 동안 기기 화면이 꺼지지 않게 한다 */
+const keep=async()=>{if(document.visibilityState==='visible')try{wake=await navigator.wakeLock?.request('screen')}catch{}};
+keep();document.addEventListener('visibilitychange',keep);
+
 /* ---------- 동작 ---------- */
 const useC=code=>{const c=S.coupons.find(c=>c.code===code);if(!c)return toast('없는 쿠폰 번호예요.');if(c.used)return toast(`이미 ${c.used}에 쓴 쿠폰이에요.`);c.used=today;save();draw();toast(`${c.title} 쿠폰을 사용했어요.`)};
 const showC=c=>{pop(`<h2>${esc(c.title)}</h2><p class="sub">부모님께 이 쿠폰을 보여 주세요.</p><img class="tk" alt="쿠폰 ${c.code}" src="${ticket('coupon',c).toDataURL()}"><div class="btns">${dev?`<button data-a="rep" data-id="${c.code}">종이로 출력</button>`:''}<button class="line" data-a="close">닫기</button></div>`)};
@@ -403,6 +499,8 @@ const A={
  gsave(){S.goal={title:$('#gt').value.trim()||'함께할 일',n:num('#gn',1,99999)};save();draw();toast('저장했어요.')},
  nsave(){S.names=[$('#n0').value.trim()||'첫째',$('#n1').value.trim()||'둘째'];save();draw();toast('저장했어요.')},
  wsave(){S.region=$('#rg').value;S.go={n:$('#gn2').value.trim()||'학교 출발',t:$('#gt2').value};save();draw();$('#wx').innerHTML='';weather();toast('저장했어요.')},
+ svsave(){S.sv={m:+$('#svm').value,snd:+$('#svs').value};save();toast('저장했어요.')},
+ svnow(){S.sv.snd=+$('#svs').value;svOn()},
  newpin(){setPin(()=>toast('PIN을 바꿨어요.'))},
  async usb(){if(!navigator.usb)return pm('이 브라우저는 USB 직접 연결을 지원하지 않아요. 크롬에서 열어 주세요.');try{await openUsb(await navigator.usb.requestDevice({filters:[]}))}catch(e){pm(why(e))}},
  async ser(){if(!navigator.serial)return pm('이 브라우저는 시리얼 연결을 지원하지 않아요. 크롬에서 열어 주세요.');try{const p=await navigator.serial.requestPort();await p.open({baudRate:S.prt.baud});dev={send:async b=>{const w=p.writable.getWriter();try{await w.write(b)}finally{w.releaseLock()}}};pm(`시리얼 연결됨 (속도 ${S.prt.baud}). 글자가 깨지면 새로고침한 뒤 속도를 바꿔 다시 연결해 보세요.`)}catch(e){pm(why(e))}},
@@ -416,7 +514,7 @@ document.addEventListener('keydown',e=>{idle=Date.now();if(e.key==='Enter'&&e.ta
 document.addEventListener('change',async e=>{
  if(e.target.matches('[data-p]')){S.prt={lang:$('#pl').value,w:num('#pw',24,104),h:$('#ph')?num('#ph',20,150):S.prt.h,baud:+$('#pb').value};save();draw()}
  if(e.target.id==='impf'&&e.target.files[0])try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.tasks)||!Array.isArray(j.coupons)||!j.log)throw 0;S=Object.assign(fresh(),up(j),{pin:S.pin});save();draw();toast('백업을 불러왔어요.')}catch{toast('이 앱의 백업 파일이 아니에요.')}});
-setInterval(()=>{const n=day();if(n!==today){today=n;$('#dlg').close()}if(view==='parent'&&Date.now()-idle>180000&&!cam){view='home';$('#dlg').close();draw()}else if(view==='kid'&&Date.now()-idle>120000){view='home';draw()}else if(view!=='parent'){const a=document.activeElement?.dataset?.id;draw();if(a)document.querySelector(`[data-a=tog][data-id="${a}"]`)?.focus()}},20000);
+setInterval(()=>{const n=day();if(n!==today){today=n;$('#dlg').close()}if(sv)return;if(S.sv.m&&!cam&&Date.now()-idle>=S.sv.m*6e4)return svOn();if(view==='parent'&&Date.now()-idle>180000&&!cam){view='home';$('#dlg').close();draw()}else if(view==='kid'&&Date.now()-idle>120000){view='home';draw()}else if(view!=='parent'){const a=document.activeElement?.dataset?.id;draw();if(a)document.querySelector(`[data-a=tog][data-id="${a}"]`)?.focus()}},20000);
 if([11,0,1].includes(new Date().getMonth()))for(let i=0;i<14;i++){const e=document.createElement('i');e.className='sn';e.style.cssText=`left:${i*7.2}%;animation-duration:${9+i*5%8}s;animation-delay:-${i*3.7}s`;document.body.append(e)}
 /* 설정 링크: #setup=첫째이름,둘째이름,지역 — 이 기기에만 저장되고 주소에서 바로 지워진다 */
 if(location.hash.startsWith('#setup='))try{const [a,b,c]=decodeURIComponent(location.hash.slice(7)).split(',').map(x=>x.trim().slice(0,10));if(a&&b)S.names=[a,b];if(REG[c])S.region=c;save();history.replaceState(null,'',location.pathname);toast('이름과 지역을 저장했어요.')}catch{}
