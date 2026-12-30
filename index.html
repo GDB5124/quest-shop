@@ -196,15 +196,19 @@ header h1{font-size:18px}
 #vid .vt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;color:#fff;font:400 22px/1.2 Jua,sans-serif}
 .tm{display:flex;gap:6px;align-items:center}.tm select{width:auto;padding:6px 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips button{background:#f0e5d1;color:var(--ink);padding:6px 14px}
+#syn{position:fixed;left:12px;bottom:12px;max-width:calc(100vw - 24px);z-index:9;background:#17313a;color:#fff;border-radius:12px;padding:8px 14px;font-size:15px;pointer-events:none}
 #dlg.wide{width:min(760px,calc(100vw - 24px))}
 #ear{font:400 26px/1.35 Jua,sans-serif;min-height:72px;word-break:keep-all}
 </style>
 <dialog id="alm"></dialog><div id="vid" hidden></div>
 <div id="toast" role="status" hidden></div>
+<div id="syn" role="status" hidden></div>
 <img id="pr" alt="">
 <script>
 {
-const $=s=>document.querySelector(s), KEY='questshop1', DN='일월화수목금토';
+/* 온라인 저장소 주소. 공개해도 되는 publishable 키만 넣는다. secret(service_role) 키는 절대 넣지 말 것 */
+const SB={url:'https://xusgrflslniiodfunqbg.supabase.co',key:'sb_publishable_mVQH7N1_fGDRcJdZuvGMIA_HwCHZ9hY'};
+const $=s=>document.querySelector(s), KEY='questshop1', CK=KEY+'-c', SK=KEY+'-s', DN='일월화수목금토';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -219,10 +223,91 @@ const fresh=()=>({v:2,names:['첫째','둘째'],pin:'',region:'',go:{t:'',n:'학
 const OLD=['이불 정리','문제집 두 쪽','책 30분 읽기','내 방 정리','수학 한 쪽','책 20분 읽기','장난감 제자리'];
 function up(j){if(j.v)return j;const f=fresh();if(j.tasks?.every(t=>OLD.includes(t.title))){j.tasks=f.tasks;if(j.goal?.n===150)j.goal.n=300;if(j.rewards?.map(r=>r.cost).join()==='10,20,25,60')j.rewards=f.rewards}j.v=2;return j}
 const REG={서울:[37.57,126.98],인천:[37.46,126.71],수원:[37.26,127.03],춘천:[37.88,127.73],강릉:[37.75,128.88],청주:[36.64,127.49],대전:[36.35,127.38],전주:[35.82,127.15],광주:[35.16,126.85],목포:[34.81,126.39],대구:[35.87,128.60],부산:[35.18,129.08],울산:[35.54,129.31],창원:[35.23,128.68],제주:[33.50,126.53]};
-let S; try{S=Object.assign(fresh(),up(JSON.parse(localStorage.getItem(KEY))||{v:2}))}catch{S=fresh()}
+let S,C=null,lost=!localStorage.getItem(KEY); try{S=Object.assign(fresh(),up(JSON.parse(localStorage.getItem(KEY))||{v:2}))}catch{S=fresh();lost=true}
+/* 기록이 지워진 기기는 빈 기록을 올리지 않고 온라인 기록을 다시 받는다 */
+if(!lost)try{C=JSON.parse(localStorage.getItem(CK))}catch{}
 let view='home',tab='ok',edit=null,today=day(),idle=Date.now(),dev=null,cam=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.')}};
+const save=()=>{dirty=1;store();if(C)soon()};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));if(C)localStorage.setItem(CK,JSON.stringify(C));else localStorage.removeItem(CK)}catch{toast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.')}};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)};
+
+/* ---------- 기기 연동 (Supabase) ----------
+   기록은 늘 이 기기에 먼저 저장하고, 항목(할 일 체크 하나, 쿠폰 하나…)마다 바뀐 것만 온라인과 주고받는다.
+   C.base는 온라인과 마지막으로 맞춘 항목별 지문. 지금 상태와 다르면 아직 보내지 않은 변경이다.
+   인쇄기 설정(prt)과 알림을 울린 기록(fired)은 기기마다 달라야 하므로 보내지 않는다. */
+const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const ses=()=>SB.url?jget(SK):null;
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join()+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join()+'}':JSON.stringify(v);
+function H(v){const s=canon(v);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+ a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)}
+const WHOLE=['names','pin','region','go','goal','sv','al','vid','vi','mic'],LIST={task:'tasks',rew:'rewards',alarm:'alarms',cp:'coupons'},idOf=x=>x.code||x.id;
+function flat(){const o={ord:S.tasks.map(t=>t.id)};for(const k of WHOLE)o[k]=S[k];
+ for(const p in LIST)for(const x of S[LIST[p]])o[p+'/'+idOf(x)]=x;
+ for(const d in S.log)for(const id in S.log[d])o[`log/${d}/${id}`]=S.log[d][id];
+ for(const k in S.seen)o['seen/'+k]=S.seen[k];return o}
+function put(k,v){const [p,a,b]=k.split('/');
+ if(WHOLE.includes(k)){if(v!==null)S[k]=v}
+ else if(LIST[p]){const l=S[LIST[p]],i=l.findIndex(x=>idOf(x)===a);if(v===null){if(i>=0)l.splice(i,1)}else if(i>=0)l[i]=v;else l.push(v)}
+ else if(p==='log'){if(v===null){if(S.log[a])delete S.log[a][b]}else(S.log[a]??={})[b]=v}
+ else if(p==='seen'){if(v===null)delete S.seen[a];else S.seen[a]=v}}
+function arrange(o){if(o){const at=id=>{const i=o.indexOf(id);return i<0?1e9:i};S.tasks.sort((a,b)=>at(a.id)-at(b.id))}S.rewards.sort((a,b)=>a.cost-b.cost);S.coupons.sort((a,b)=>(a.ts||0)-(b.ts||0))}
+
+let busy=0,more=0,dirty=1,bad='',lastOk=0,hold=0,pt=0;
+const net=(p,o={})=>fetch(SB.url+p,{...o,cache:'no-store',signal:AbortSignal.timeout(15000),headers:{apikey:SB.key,'Content-Type':'application/json',...o.headers}});
+const keepSes=j=>localStorage.setItem(SK,JSON.stringify({a:j.access_token,r:j.refresh_token,e:Date.now()+j.expires_in*1000,u:j.user.id}));
+async function renew(){const r=await net('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:ses()?.r})});
+ if([400,401,403].includes(r.status)){localStorage.removeItem(SK);throw Error('login')}if(!r.ok)throw Error('auth '+r.status);keepSes(await r.json())}
+async function api(p,o={},again){if(ses()?.e<Date.now()+60000&&!again)await renew();const s=ses();if(!s)throw Error('login');
+ const r=await net('/rest/v1/'+p,{...o,headers:{...o.headers,Authorization:'Bearer '+s.a}});
+ if(r.status===401&&!again){await renew();return api(p,o,1)}if(!r.ok)throw Error('db '+r.status);return r}
+/* 서버 시각 순으로 바뀐 항목을 모두 받는다. 늦게 끝난 저장을 놓치지 않게 10초를 겹쳐 받는다 */
+async function changed(cur){let from=cur?new Date(Date.parse(cur)-1e4).toISOString():'1970-01-01T00:00:00Z';const m=new Map();
+ for(;;){const l=await(await api(`quest_items?select=k,v,updated_at&updated_at=gte.${encodeURIComponent(from)}&order=updated_at.asc,k.asc&limit=1000`)).json();
+  for(const r of l)m.set(r.k,r);if(l.length)cur=l[l.length-1].updated_at;if(l.length<1000||cur===from)return {rows:[...m.values()],cur};from=cur}}
+function take(rows){let now=null,n=0,ord=null;
+ for(const {k,v} of rows){const h=v===null?undefined:H(v);if(h===C.base[k])continue;
+  now??=flat();const me=k in now?H(now[k]):undefined,un=me!==C.base[k];
+  if(h===undefined)delete C.base[k];else C.base[k]=h;
+  if(h===me||un){dirty=1;continue}
+  if(k==='ord')ord=v;else put(k,v);n++}
+ if(n){arrange(ord);dirty=1}return n}
+async function send(){if(!dirty)return;dirty=0;const f=flat(),ch=[];
+ for(const k in f){const h=H(f[k]);if(h!==C.base[k])ch.push([k,f[k],h])}for(const k in C.base)if(!(k in f))ch.push([k,null]);
+ const body=ch.map(([k,v])=>JSON.stringify({user_id:C.uid,k,v}));
+ try{for(let i=0;i<ch.length;i+=500){await api('quest_items?on_conflict=user_id,k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:'['+body.slice(i,i+500).join()+']'});
+  for(const [k,,h] of ch.slice(i,i+500))if(h===undefined)delete C.base[k];else C.base[k]=h;store()}}catch(e){dirty=1;throw e}}
+const locked=f=>navigator.locks?navigator.locks.request(KEY,f):f();
+async function sync(force){if(!SB.url||!C||!ses())return pill();if(busy){more=1;return}if(!force&&Date.now()<hold)return;busy=1;
+ try{await locked(async()=>{const {rows,cur}=await changed(C?.cur);if(!C)return;const rg=S.region,n=take(rows);C.cur=cur;if(n){store();seenNew(rg)}await send()});bad='';hold=0;lastOk=Date.now()}
+ catch(e){bad=e.message==='login'?'login':'net';hold=Date.now()+5000;console.warn('연동 실패',e.message)}
+ finally{busy=0;pill();if(more){more=0;if(!bad)soon()}}}
+const soon=()=>{clearTimeout(pt);pt=setTimeout(()=>sync(),150)};
+function pill(){const e=$('#syn'),off=C&&SB.url&&(!ses()||bad);e.hidden=!off;if(off)e.textContent=!ses()?'연동 로그인이 풀렸어요. 관리자 → 설정에서 다시 로그인해 주세요.':'온라인 연결이 끊겼어요. 기록은 이 기기에 저장하고, 연결되면 보낼게요.';
+ const s=$('#synt');if(s)s.textContent=synText()}
+const synText=()=>!C?'로그인했지만 아직 연동을 시작하지 않았어요.':bad?'온라인에 연결하지 못했어요. 연결되면 자동으로 보낼게요.':lastOk?`연동 중이에요. 마지막 확인 ${new Date(lastOk).toLocaleTimeString('ko-KR')}`:'연결하고 있어요.';
+/* 다른 기기에서 바뀐 내용을 화면에 반영한다. 입력 중인 관리자 화면은 건드리지 않는다 */
+function seenNew(rg){if(rg!==S.region){$('#wx').innerHTML='';weather()}
+ if(ring?.id){const t=S.tasks.find(t=>t.id===ring.id);if(!t||st(t))ringOff()}
+ if(sv||VP||!$('#vid').hidden)return;const a=document.activeElement;
+ if(view==='parent'&&(tab==='dev'||a?.closest('#app')&&a.matches('input,select,textarea')||[...document.querySelectorAll('#app input,#app select')].some(i=>i.type==='checkbox'||i.type==='radio'?i.checked!==i.defaultChecked:i.matches('select')?[...i.options].some(o=>o.defaultSelected)&&!i.selectedOptions[0]?.defaultSelected:i.value!==i.defaultValue)))return;
+ const id=a?.dataset?.id;draw();if(id)document.querySelector(`[data-a=tog][data-id="${id}"]`)?.focus()}
+const loginPop=first=>pop(`<h2>가족 계정으로 로그인</h2><p class="sub">로그인한 기기끼리 할 일, 별, 쿠폰, 설정이 똑같이 맞춰져요.</p><form id="lf"><div class="f"><label>이메일<input id="le" type="email" autocomplete="username" required></label><label>계정 비밀번호<input id="lp" type="password" autocomplete="current-password" required></label></div><p class="sub" id="lm2" role="alert"></p><div class="btns"><button class="line" type="button" data-a="${first?'newdev':'close'}">${first?'이 기기에서만 쓰기':'닫기'}</button><button id="lb">로그인</button></div></form>`);
+document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();const m=t=>{const x=$('#lm2');if(x)x.textContent=t},b=$('#lb');b.disabled=true;m('로그인하고 있어요.');
+ try{const r=await net('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('#le').value.trim(),password:$('#lp').value})});
+  if(!r.ok){m(r.status===400?'이메일이나 비밀번호가 달라요.':`로그인하지 못했어요. (${r.status})`);return}
+  keepSes(await r.json());bad='';if(C&&C.uid!==ses().u)C=null;if(C){$('#dlg').close();draw();toast('다시 연동했어요.');return sync(1)}await join()}
+ catch{m('온라인에 연결하지 못했어요. 인터넷을 확인해 주세요.')}finally{b.disabled=false}});
+let got=null;
+async function join(auto){got=await changed();const n=got.rows.filter(r=>r.v!==null).length;
+ if(auto&&n)return start(1);
+ pop(n?`<h2>어느 기록을 쓸까요?</h2><p>온라인에 저장된 가족 기록이 있어요.</p><p class="sub">온라인 기록을 받으면 이 기기에만 있던 기록은 화면에서 사라져요. 완료 기록이 있으면 먼저 백업 파일로 저장해 드려요.</p><div class="btns"><button class="line" data-a="give">이 기기 기록으로 바꾸기</button><button data-a="takeall">온라인 기록 받기</button></div>`
+  :`<h2>이 기기가 기준이 돼요</h2><p>온라인이 비어 있어서 이 기기의 할 일, 별, 쿠폰, 설정을 올려요. 다른 기기는 이 내용을 받아 가요.</p><p class="sub">지금까지 쓰던 POS기에서 먼저 시작해 주세요.</p><div class="btns"><button class="line" data-a="close">나중에</button><button data-a="giveok">이 기기로 시작</button></div>`)}
+function start(online){const {rows,cur}=got,rg=S.region;C={uid:ses().u,cur,base:{}};
+ if(online){if(Object.values(S.log).some(o=>Object.keys(o).length)||S.coupons.length)A.exp();const f=fresh();S=Object.assign(f,{tasks:[],rewards:[],prt:S.prt,fired:S.fired});
+  for(const {k,v} of rows)if(v!==null){C.base[k]=H(v);if(k!=='ord')put(k,v)}arrange(rows.find(r=>r.k==='ord')?.v)}
+ else for(const {k,v} of rows)if(v!==null)C.base[k]=H(v);
+ got=null;dirty=1;store();$('#dlg').close();draw();if(rg!==S.region){$('#wx').innerHTML='';weather()}toast('기기 연동을 시작했어요.');sync(1)}
+const synUI=()=>`<section><h2>기기 연동</h2>${!SB.url?'<p class="sub">아직 온라인 저장소를 연결하지 않았어요. 지금은 이 기기에만 저장돼요.</p>':!ses()?'<p class="sub">가족 계정으로 로그인하면 POS기, 휴대폰, PC가 같은 기록을 써요. 쓰던 기록이 있는 POS기에서 먼저 로그인하세요.</p><button data-a="login">로그인</button>':`<p class="sub" id="synt">${synText()}</p><div class="act" style="max-width:420px">${C?'<button data-a="synnow">지금 맞추기</button>':'<button data-a="join">연동 시작</button>'}<button class="line" data-a="logout">이 기기 로그아웃</button></div>`}<p class="sub">인쇄기 설정은 기기마다 따로 저장돼요. 쿠폰 인쇄는 인쇄기가 연결된 기기에서만 돼요.</p></section>`;
 
 /* 별 계산: 승인된 기록 합계 - 쿠폰 비용 */
 const recs=()=>Object.entries(S.log).flatMap(([d,o])=>Object.entries(o).map(([id,r])=>({d,id,...r})));
@@ -371,7 +456,7 @@ const tabs={
   <section><h2>함께 모으기 목표</h2><div class="f"><label>목표<input id="gt" maxlength="24" value="${esc(S.goal.title)}"></label><label>별<input id="gn" type="number" min="1" value="${S.goal.n}"></label><button data-a="gsave">저장</button></div></section>`},
  vid(){const v=S.vid,o=(a,l,c)=>`<option value="${a}" ${String(a)===String(c)?'selected':''}>${l}</option>`;
   return `<section><h2>보상 영상 추가</h2><p class="sub">유튜브 주소를 저장해 두면 하루 할 일을 다 했을 때 나와요. 영상이 끝나면 저절로 닫혀요.</p><div class="f"><label>유튜브 링크<input id="vu" autocomplete="off" placeholder="https://youtu.be/..."></label><label>이름 (선택)<input id="vn" maxlength="30"></label><label>누구<select id="vk"><option value="2">둘 다</option>${S.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')}</select></label><button data-a="vadd">추가</button></div>
-  ${v.list.map((x,i)=>row(`<b>${esc(x.title||'영상 '+(i+1))}</b><div class="sub">${x.kid===2?'둘 다':esc(S.names[x.kid])} · youtu.be/${x.id}</div>`,`<button data-a="vtest" data-i="${i}">재생해 보기</button><button class="line" data-a="vdel" data-i="${i}">삭제</button>`)).join('')||'<p class="sub">아직 저장한 영상이 없어요.</p>'}</section>
+  ${v.list.map((x,i)=>row(`<b>${esc(x.title||'영상 '+(i+1))}</b><div class="sub">${x.kid===2?'둘 다':esc(S.names[x.kid])} · youtu.be/${x.id}</div>`,`<button data-a="vtest" data-i="${i}" data-id="${x.id}">재생해 보기</button><button class="line" data-a="vdel" data-i="${i}" data-id="${x.id}">삭제</button>`)).join('')||'<p class="sub">아직 저장한 영상이 없어요.</p>'}</section>
   <section><h2>나오는 방법</h2><div class="f"><label>언제<select id="vw">${o('check','할 일을 모두 체크하면',v.when)}${o('ok','부모 확인까지 끝나면',v.when)}</select></label><label>순서<select id="vm">${o(0,'저장한 순서대로',v.mix)}${o(1,'무작위로',v.mix)}</select></label><label>하루 횟수<select id="vx">${[1,2,3,5].map(n=>o(n,n+'번',v.max)).join('')}</select></label><label>보는 시간<select id="vl">${o(0,'영상 끝까지',v.min)}${[5,10,15,20,30].map(n=>o(n,'최대 '+n+'분',v.min)).join('')}</select></label><button data-a="vsave">저장</button></div></section>`},
  bell(){const a=S.al,o=(v,l,c)=>`<option value="${v}" ${v===c?'selected':''}>${l}</option>`,yn=c=>o(1,'켜기',c)+o(0,'끄기',c);
   return `<section><h2>알림 방법</h2><p class="sub">이 앱이 화면에 떠 있을 때만 울려요. 기기를 새로 켠 날에는 화면을 한 번 눌러야 소리가 나요.</p><div class="f"><label>알림<select id="lo">${yn(a.on)}</select></label><label>목소리로 말하기<select id="ls">${yn(a.say)}</select></label><label>안 했을 때 다시<select id="lg">${[[0,'다시 알리지 않음'],[5,'5분 뒤'],[10,'10분 뒤'],[20,'20분 뒤'],[30,'30분 뒤']].map(([v,l])=>o(v,l,a.again)).join('')}</select></label><label>아이가 알림 바꾸기<select id="lk">${o(1,'허용',a.kid)}${o(0,'관리자만',a.kid)}</select></label><label>말하기 버튼<select id="lm">${yn(S.mic)}</select></label><button data-a="lsave">저장</button></div><p class="sub">말하기 버튼을 누르면 목소리가 크롬의 음성 인식 서버로 전송돼요. 이 앱은 녹음을 저장하지 않아요.</p><button class="line" data-a="tryal" data-k="0">알림 들어보기</button></section>${[0,1].map(k=>`<section><h2>${esc(S.names[k])}의 알림</h2>${bellUI(k)}</section>`).join('')}`},
@@ -382,10 +467,10 @@ const tabs={
   <div class="act"><button data-a="usb">USB로 연결</button><button data-a="ser">시리얼로 연결</button><button class="red" data-a="test">시험 인쇄</button><button class="line" data-a="sys">크롬 인쇄 창으로 시험</button></div>
   <div class="msg" id="pm">${esc(pmsg)}</div><img class="tk" id="pv" alt="시험 인쇄 미리보기"></section>
   <section><h2>캠 시험</h2><div class="act" style="max-width:420px;margin:12px 0"><button data-a="cam">캠 켜기</button></div><video id="v" playsinline muted hidden></video><div class="msg" id="cm">캠을 켜고 쿠폰 바코드나 아무 QR을 비춰 보세요.</div></section>`},
- set(){return `<section><h2>아이 이름</h2><div class="f"><label>첫째<input id="n0" maxlength="10" value="${esc(S.names[0])}"></label><label>둘째<input id="n1" maxlength="10" value="${esc(S.names[1])}"></label><button data-a="nsave">저장</button></div></section>
+ set(){return synUI()+`<section><h2>아이 이름</h2><div class="f"><label>첫째<input id="n0" maxlength="10" value="${esc(S.names[0])}"></label><label>둘째<input id="n1" maxlength="10" value="${esc(S.names[1])}"></label><button data-a="nsave">저장</button></div></section>
   <section><h2>날씨와 출발 시간</h2><p class="sub">출발 시간을 넣으면 평일 두 시간 전부터 남은 시간이 보여요. 방학에는 비워 두세요.</p><div class="f"><label>날씨 지역<select id="rg"><option value="">쓰지 않음</option>${Object.keys(REG).map(n=>`<option ${S.region===n?'selected':''}>${n}</option>`).join('')}</select></label><label>출발 이름<input id="gn2" maxlength="12" value="${esc(S.go.n)}"></label><label>출발 시간<input id="gt2" type="time" value="${esc(S.go.t)}"></label><button data-a="wsave">저장</button></div></section>
   <section><h2>대기화면</h2><p class="sub">아무도 만지지 않으면 벽난로 화면이 켜져요. 화면을 누르면 돌아와요.</p><div class="f"><label>켜지는 시간<select id="svm">${[[0,'쓰지 않음'],[1,'1분 뒤'],[3,'3분 뒤'],[5,'5분 뒤'],[10,'10분 뒤']].map(([v,l])=>`<option value="${v}" ${S.sv.m===v?'selected':''}>${l}</option>`).join('')}</select></label><label>장작 소리<select id="svs"><option value="0">끄기</option><option value="1" ${S.sv.snd?'selected':''}>켜기</option></select></label><button data-a="svsave">저장</button><button class="line" data-a="svnow">지금 보기</button></div></section>
-  <section><h2>비밀번호와 백업</h2><p class="sub">기록은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 파일 위치를 옮기면 사라질 수 있으니 가끔 백업하세요.</p><div class="act"><button data-a="newpin">비밀번호 바꾸기</button><button class="line" data-a="exp">백업 파일 저장</button><button class="line" data-a="imp">백업 불러오기</button></div><input id="impf" type="file" accept=".json" hidden></section>`}};
+  <section><h2>비밀번호와 백업</h2><p class="sub">${C?'기록은 이 기기와 온라인에 함께 저장돼요. 비밀번호도 모든 기기에 똑같이 적용돼요.':'기록은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라질 수 있으니 가끔 백업하세요.'}</p><div class="act"><button data-a="newpin">비밀번호 바꾸기</button><button class="line" data-a="exp">백업 파일 저장</button><button class="line" data-a="imp">백업 불러오기</button></div><input id="impf" type="file" accept=".json" hidden></section>`}};
 function parent(){return `<div class="par"><nav>${[['ok','확인'],['task','할 일'],['rew','보상'],['vid','영상'],['bell','알림'],['dev','장비 시험'],['set','설정']].map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${tab===k}">${l}</button>`).join('')}</nav>${tabs[tab]()}</div>`}
 function draw(){
  if(!(view==='parent'&&tab==='dev'))camOff();
@@ -549,21 +634,26 @@ const useC=code=>{const c=S.coupons.find(c=>c.code===code);if(!c)return toast('�
 const showC=c=>{pop(`<h2>${esc(c.title)}</h2><p class="sub">부모님께 이 쿠폰을 보여 주세요.</p><img class="tk" alt="쿠폰 ${c.code}" src="${ticket('coupon',c).toDataURL()}"><div class="btns">${dev?`<button data-a="rep" data-id="${c.code}">종이로 출력</button>`:''}<button class="line" data-a="close">닫기</button></div>`)};
 const num=(s,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(+$(s).value)||0));
 const A={
- parent(){if(view==='parent'){view='home';return draw()}if(!S.pin)return setPin(enter);askPin('관리자 비밀번호',(v,d)=>{if(v===S.pin){d.close();enter()}else toast('비밀번호가 달라요.')})},
+ parent(){if(view==='parent'){view='home';return draw()}if(!S.pin)return SB.url&&!ses()?loginPop(1):setPin(enter);askPin('관리자 비밀번호',(v,d)=>{if(v===S.pin){d.close();enter()}else toast('비밀번호가 달라요.')})},
  home(){view='home';draw()},
+ login(){loginPop()},newdev(){$('#dlg').close();setPin(enter)},synnow(){sync(1)},
+ async join(){try{await join()}catch{toast('온라인에 연결하지 못했어요. 인터넷을 확인해 주세요.')}},
+ takeall(){start(1)},giveok(){start(0)},
+ give(){pop('<h2>온라인 기록을 바꿀까요?</h2><p>온라인과 다른 모든 기기의 기록이 이 기기의 기록으로 바뀌어요. 되돌릴 수 없어요.</p><div class="btns"><button class="line" data-a="close">그만두기</button><button class="red" data-a="giveok">바꾸기</button></div>')},
+ async logout(){if(C)await sync(1);if(bad&&C)return toast('아직 보내지 못한 기록이 있을 수 있어요. 인터넷에 연결한 뒤 로그아웃해 주세요.');const s=ses();localStorage.removeItem(SK);C=null;store();draw();pill();toast('로그아웃했어요. 이제 이 기기에만 저장돼요.');if(s)net('/auth/v1/logout?scope=local',{method:'POST',headers:{Authorization:'Bearer '+s.a}}).catch(()=>{})},
  bell({k}){bellPop(+k)},mic({k}){listen(+k)},vplay({k}){reward(+k)},vclose(){vidOff()},
  alok(){ringOff()},alz(){snooze.push({...ring,at:Date.now()+6e5});ringOff();toast('10분 뒤에 다시 알려 줄게요.')},
- aldone(){const o=ring;ringOff();if(!st(S.tasks.find(t=>t.id===o.id)))A.tog({id:o.id})},
+ aldone(){const o=ring;ringOff();const t=S.tasks.find(t=>t.id===o.id);if(t&&!st(t))A.tog({id:o.id})},
  tryal({k}){k=+k;unlock();const t=mine(k)[0];if(!ring)wait.push({kid:k,title:t?t.title:'할 일'});nextRing()},
  alchip({k,v}){$('#an'+k).value=v},
  aladd({k}){const title=$('#an'+k).value.trim(),h=$(`#new${k}h`).value;if(!title||!h)return toast('알림 내용과 시간을 정해 주세요.');S.alarms.push({id:uid(),kid:+k,title,t:h+':'+$(`#new${k}m`).value,days:ALL});save();bellRe(+k);toast('알림을 추가했어요.')},
  aldel({id,k}){S.alarms=S.alarms.filter(a=>a.id!==id);save();bellRe(+k)},
  lsave(){S.al={on:+$('#lo').value,say:+$('#ls').value,again:+$('#lg').value,kid:+$('#lk').value};S.mic=+$('#lm').value;save();draw();toast('저장했어요.')},
  vadd(){const id=ytId($('#vu').value);if(!id)return toast('유튜브 영상 주소가 아니에요. 공유 버튼의 링크를 넣어 주세요.');S.vid.list.push({id,title:$('#vn').value.trim(),kid:+$('#vk').value});save();draw();toast('영상을 저장했어요.')},
- vdel({i}){S.vid.list.splice(+i,1);save();draw()},vtest({i}){playVid(S.vid.list[+i],-1)},
+ vdel({i,id}){if(S.vid.list[+i]?.id!==id)return draw();S.vid.list.splice(+i,1);save();draw()},vtest({i,id}){if(S.vid.list[+i]?.id!==id)return draw();playVid(S.vid.list[+i],-1)},
  vsave(){Object.assign(S.vid,{when:$('#vw').value,mix:+$('#vm').value,max:+$('#vx').value,min:+$('#vl').value});save();draw();toast('저장했어요.')},kid({k}){who=+k;view='kid';draw();scrollTo(0,0)},
  apall(){recs().filter(r=>r.s==='wait').forEach(r=>S.log[r.d][r.id].s='ok');save();draw()},
- tog({id}){const t=S.tasks.find(t=>t.id===id),L=S.log[today]??={},r=L[id];
+ tog({id}){const t=S.tasks.find(t=>t.id===id);if(!t)return draw();const L=S.log[today]??={},r=L[id];
   if(!r){const n=new Date();L[id]={s:t.check?'wait':'ok',stars:t.stars,kid:t.kid,title:t.title,at:n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')};
    if(!t.check&&t.stars)toast(`별 ${t.stars}개를 받았어요!`)}
   else if(r.s==='ok'&&t.check)return toast('부모님이 이미 확인한 일이에요.');
@@ -571,25 +661,25 @@ const A={
   else delete L[id];
   save();draw();document.querySelector(`[data-a=tog][data-id="${id}"]`)?.focus();if(!r&&canVid(t.kid))setTimeout(()=>{if(canVid(t.kid)&&view!=='parent'&&!ring){$('#dlg').close();reward(t.kid)}},1600)},
  shop({k}){k=+k;const b=bal(k);pop(`<h2>${esc(S.names[k])}의 보상 가게</h2><span class="star">${STAR}${b}</span>${S.rewards.map(r=>`<div class="rw"><div><b>${esc(r.title)}</b><div class="sub">${b>=r.cost?`별 ${r.cost}개`:`별 ${r.cost}개 · ${r.cost-b}개 더 필요해요`}</div></div><button data-a="buyq" data-k="${k}" data-id="${r.id}" ${b<r.cost?'disabled':''}>바꾸기</button></div>`).join('')}<div class="btns"><button class="line" data-a="close">닫기</button></div>`)},
- buyq({k,id}){const r=S.rewards.find(r=>r.id===id);pop(`<h2>${esc(r.title)}</h2><p>별 ${r.cost}개를 쿠폰으로 바꿀까요? 바꾸면 별 ${bal(+k)-r.cost}개가 남아요.</p><div class="btns"><button class="line" data-a="shop" data-k="${k}">아니요</button><button class="red" data-a="buy" data-k="${k}" data-id="${id}">바꿀래요</button></div>`)},
+ buyq({k,id}){const r=S.rewards.find(r=>r.id===id);if(!r)return A.shop({k});pop(`<h2>${esc(r.title)}</h2><p>별 ${r.cost}개를 쿠폰으로 바꿀까요? 바꾸면 별 ${bal(+k)-r.cost}개가 남아요.</p><div class="btns"><button class="line" data-a="shop" data-k="${k}">아니요</button><button class="red" data-a="buy" data-k="${k}" data-id="${id}">바꿀래요</button></div>`)},
  async buy({k,id}){k=+k;const r=S.rewards.find(r=>r.id===id);if(!r||bal(k)<r.cost)return;const ch='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let code;do code='Q'+Array.from({length:5},()=>ch[Math.random()*ch.length|0]).join('');while(S.coupons.some(c=>c.code===code));
-  const c={code,kid:k,title:r.title,cost:r.cost,d:today,used:''};S.coupons.push(c);save();draw();showC(c);if(await print(ticket('coupon',c)))toast('쿠폰이 나왔어요!')},
+  const c={code,kid:k,title:r.title,cost:r.cost,d:today,used:'',ts:Date.now()};S.coupons.push(c);save();draw();showC(c);if(await print(ticket('coupon',c)))toast('쿠폰이 나왔어요!')},
  mine({k}){k=+k;const l=S.coupons.filter(c=>c.kid===k).reverse();pop(`<h2>${esc(S.names[k])}의 쿠폰</h2>${l.slice(0,30).map(c=>`<div class="rw"><div><b>${esc(c.title)}</b><div class="sub">${c.used?c.used+' 사용함':c.d+' 받음'}</div></div>${c.used?'':`<button data-a="see" data-id="${c.code}">보기</button>`}</div>`).join('')||'<p class="sub">아직 쿠폰이 없어요. 별을 모아 바꿔 보세요.</p>'}<div class="btns"><button class="line" data-a="close">닫기</button></div>`)},
- see({id}){showC(S.coupons.find(c=>c.code===id))},
- async rep({id}){if(await print(ticket('coupon',S.coupons.find(c=>c.code===id))))toast('쿠폰이 나왔어요!')},
+ see({id}){const c=S.coupons.find(c=>c.code===id);c?showC(c):$('#dlg').close()},
+ async rep({id}){if(!S.coupons.some(c=>c.code===id))return toast('취소된 쿠폰이에요.');if(await print(ticket('coupon',S.coupons.find(c=>c.code===id))))toast('쿠폰이 나왔어요!')},
  async plist({k}){if(!dev)return toast('인쇄기가 연결되지 않았어요. 관리자의 장비 시험에서 연결해 주세요.');if(await print(ticket('list',{k:+k})))toast('할 일 목록이 나왔어요!')},
  close(){rec?.abort();rec=null;const h=$('#dlg');h.close();if(view!=='parent')draw()},
  tab({t}){tab=t;edit=null;draw()},
- appr({d,id}){S.log[d][id].s='ok';save();draw()},
- back({d,id}){const r=S.log[d][id];if(r.s==='ok'&&bal(r.kid)<r.stars)return toast('받은 별을 이미 썼어요. 쿠폰을 먼저 취소해 주세요.');delete S.log[d][id];save();draw()},
+ appr({d,id}){const r=S.log[d]?.[id];if(r){r.s='ok';save()}draw()},
+ back({d,id}){const r=S.log[d]?.[id];if(!r)return draw();if(r.s==='ok'&&bal(r.kid)<r.stars)return toast('받은 별을 이미 썼어요. 쿠폰을 먼저 취소해 주세요.');delete S.log[d][id];save();draw()},
  usecode(){useC($('#cc').value.trim().toUpperCase())},
  use({id}){useC(id)},
  refund({id}){S.coupons=S.coupons.filter(c=>c.code!==id);save();draw();toast('쿠폰을 취소하고 별을 돌려줬어요.')},
  tsave(){const title=$('#tt').value.trim(),days=ALL.filter(i=>$('#d'+i).checked),k=+$('#tk').value;if(!title)return toast('내용을 적어 주세요.');if(!days.length)return toast('요일을 하나 이상 골라 주세요.');
   const o={title,time:$('#tm').value,stars:num('#ts',0,50),check:$('#tc').value==='1',days,ic:$('input[name=ic]:checked').value};
-  if(edit)Object.assign(S.tasks.find(t=>t.id===edit),o,{kid:k});else(k===2?[0,1]:[k]).forEach(kid=>S.tasks.push({id:uid(),kid,...o}));edit=null;save();draw();toast('저장했어요.')},
+  const old=S.tasks.find(t=>t.id===edit);if(edit&&!old){edit=null;draw();return toast('다른 기기에서 지운 할 일이에요.')}if(edit)Object.assign(old,o,{kid:k});else(k===2?[0,1]:[k]).forEach(kid=>S.tasks.push({id:uid(),kid,...o}));edit=null;save();draw();toast('저장했어요.')},
  tedit({id}){edit=id;draw();scrollTo(0,0)},tcancel(){edit=null;draw()},
- tdel({id}){const t=S.tasks.find(t=>t.id===id);pop(`<h2>할 일 삭제</h2><p>'${esc(t.title)}'을 목록에서 지울까요? 이미 받은 별은 그대로 남아요.</p><div class="btns"><button class="line" data-a="close">아니요</button><button class="red" data-a="tdel2" data-id="${id}">삭제</button></div>`)},
+ tdel({id}){const t=S.tasks.find(t=>t.id===id);if(!t)return draw();pop(`<h2>할 일 삭제</h2><p>'${esc(t.title)}'을 목록에서 지울까요? 이미 받은 별은 그대로 남아요.</p><div class="btns"><button class="line" data-a="close">아니요</button><button class="red" data-a="tdel2" data-id="${id}">삭제</button></div>`)},
  tdel2({id}){S.tasks=S.tasks.filter(t=>t.id!==id);if(S.log[today]?.[id]?.s==='wait')delete S.log[today][id];if(edit===id)edit=null;save();$('#dlg').close();draw()},
  radd(){const title=$('#rt').value.trim();if(!title)return toast('보상을 적어 주세요.');S.rewards.push({id:uid(),title,cost:num('#rc',1,999)});S.rewards.sort((a,b)=>a.cost-b.cost);save();draw()},
  rdel({id}){S.rewards=S.rewards.filter(r=>r.id!==id);save();draw()},
@@ -609,14 +699,16 @@ const A={
 document.addEventListener('click',e=>{idle=Date.now();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset)});
 document.addEventListener('keydown',e=>{idle=Date.now();if(e.key==='Enter'&&e.target.id==='cc')A.usecode()});
 document.addEventListener('change',async e=>{
- const ai=e.target.dataset?.al;if(ai?.startsWith('a_')){const t=S.tasks.find(t=>t.id===ai.slice(2)),h=$(`#${ai}h`).value;t.al=h?h+':'+$(`#${ai}m`).value:'';save();toast(t.al?`${ampm(t.al)}에 알려 줄게요.`:'알림을 껐어요.');return}
+ const ai=e.target.dataset?.al;if(ai?.startsWith('a_')){const t=S.tasks.find(t=>t.id===ai.slice(2));if(!t)return draw();const h=$(`#${ai}h`).value;t.al=h?h+':'+$(`#${ai}m`).value:'';save();toast(t.al?`${ampm(t.al)}에 알려 줄게요.`:'알림을 껐어요.');return}
  if(e.target.matches('[data-p]')){S.prt={lang:$('#pl').value,w:num('#pw',24,104),h:$('#ph')?num('#ph',20,150):S.prt.h,baud:+$('#pb').value};save();draw()}
  if(e.target.id==='impf'&&e.target.files[0])try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.tasks)||!Array.isArray(j.coupons)||!j.log)throw 0;S=Object.assign(fresh(),up(j),{pin:S.pin});save();draw();toast('백업을 불러왔어요.')}catch{toast('이 앱의 백업 파일이 아니에요.')}});
 setInterval(()=>{const n=day();if(n!==today){today=n;$('#dlg').close()}if(sv||VP||!$('#vid').hidden)return;if(S.sv.m&&!cam&&Date.now()-idle>=S.sv.m*6e4)return svOn();if(view==='parent'&&Date.now()-idle>180000&&!cam){view='home';$('#dlg').close();draw()}else if(view==='kid'&&Date.now()-idle>120000){view='home';draw()}else if(view!=='parent'){const a=document.activeElement?.dataset?.id;draw();if(a)document.querySelector(`[data-a=tog][data-id="${a}"]`)?.focus()}},20000);
 if([11,0,1].includes(new Date().getMonth()))for(let i=0;i<14;i++){const e=document.createElement('i');e.className='sn';e.style.cssText=`left:${i*7.2}%;animation-duration:${9+i*5%8}s;animation-delay:-${i*3.7}s`;document.body.append(e)}
 /* 설정 링크: #setup=첫째이름,둘째이름,지역,비밀번호 — 이 기기에만 저장되고 주소에서 바로 지워진다 */
 if(location.hash.startsWith('#setup='))try{const [a,b,c,q]=decodeURIComponent(location.hash.slice(7)).split(',').map(x=>x.trim().slice(0,10));if(a&&b)S.names=[a,b];if(REG[c])S.region=c;if(/^\d{4}$/.test(q))S.pin=q;save();history.replaceState(null,'',location.pathname);toast('이 기기에 설정을 저장했어요.')}catch{}
-draw();weather();setInterval(alarms,5000);speechSynthesis?.getVoices();setInterval(weather,18e5);
+draw();weather();setInterval(alarms,5000);
+if(SB.url){if(lost&&ses())join(1).catch(()=>{});else sync(1);setInterval(()=>{if(document.visibilityState==='visible')sync()},3000);addEventListener('online',()=>sync(1));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(1)})}
+speechSynthesis?.getVoices();setInterval(weather,18e5);
 for(const k of [0,1])$('#l'+k).innerHTML=mon(k,stage(earned(k)));
 const L=$('#load'),bye=()=>{if(!L.isConnected)return;L.classList.add('off');setTimeout(()=>L.remove(),400)};
 L.addEventListener('click',bye);setTimeout(()=>{const e=$('#lt');if(e)e.textContent='퀘스트 지도를 펼치고 있어요'},1200);setTimeout(bye,2700);
