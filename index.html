@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>우리집 퀘스트 탐험대</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&family=Noto+Serif+KR:wght@300;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&family=Noto+Serif+KR:wght@300;500;700&display=swap">
 <style>
 :root{--bg:#8fd6ee;--paper:#fffdf6;--ink:#17313a;--soft:#4f656b;--red:#c9451f;--line:#d5e2d6;--k0:#7a2e8e;--k1:#00707a}
 *{box-sizing:border-box;min-width:0}
@@ -427,7 +427,7 @@ function home(){
   return `<article class="rc ${k?'b':''}"><button class="hero" data-a="kid" data-k="${k}" aria-label="${esc(S.names[k])} 크게 보기"><span class="pal">${mon(k,g)}</span><span><span class="top"><span class="nm">${esc(S.names[k])}</span><span class="star">${STAR}${bal(k)}</span></span>
   <span class="bar" style="display:block"><i style="width:${l.length?n/l.length*100:0}%"></i></span><span class="sub ${all?'fin':''}">${all?'오늘 퀘스트 완료!':n===l.length?'부모님 확인을 기다려요':`${l.length-n}개 남았어요`}${g<2?` · 별 ${GROW[g]-e}개 뒤 ${g?'자라요':'알이 깨져요'}`:''}</span></span></button>
   <div class="g">${l.map(t=>{const s=st(t);return `<button class="c ${s||(t.id===nx?'next':'')}" role="switch" aria-checked="${!!s}" data-a="tog" data-id="${t.id}"><span class="ic">${icon(t.ic)}</span><span><b>${esc(t.title)}</b><small>${s==='wait'?'확인 기다려요':(t.stars?STAR+t.stars:'')+(t.time?' '+t.time:'')+(t.al&&!s?`<span class="bl">${BELL}${t.al}</span>`:'')}</small></span><span class="sl"><svg class="y" viewBox="0 0 24 24"><path d="M4 13l6 6L20 5"/></svg><svg class="n" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></span>${t.id===nx?`<span class="pal2">${mon(k,g)}</span>`:''}</button>`}).join('')||'<p class="sub">오늘은 할 일이 없어요.</p>'}</div>
-  ${canVid(k)?`<button class="vb" data-a="vplay" data-k="${k}">보상 영상 보기</button>`:''}<div class="act"><button class="go" data-a="shop" data-k="${k}">별 쓰기</button><button class="line" data-a="mine" data-k="${k}">쿠폰 ${open}</button>${S.al.on&&S.al.kid?`<button class="line" data-a="bell" data-k="${k}">알림</button>`:''}${S.mic&&SR?`<button class="line" data-a="mic" data-k="${k}">말하기</button>`:''}${S.prt.lang==='escpos'?`<button class="line" data-a="plist" data-k="${k}">출력</button>`:''}</div></article>`};
+  ${canVid(k)?`<button class="vb" data-a="vplay" data-k="${k}">보상 영상 보기</button>`:''}<div class="act"><button class="go" data-a="shop" data-k="${k}">별 쓰기</button><button class="line" data-a="mine" data-k="${k}">쿠폰 ${open}</button>${S.al.on&&S.al.kid?`<button class="line" data-a="bell" data-k="${k}">알림</button>`:''}${S.mic&&SR?`<button class="line" data-a="mic" data-k="${k}">말하기</button>`:''}${qz().on&&S.prt.lang==='escpos'?`<button class="line" data-a="quiz" data-k="${k}">문제</button>`:''}${S.prt.lang==='escpos'?`<button class="line" data-a="plist" data-k="${k}">출력</button>`:''}</div></article>`};
  let go='';const d=new Date();if(S.go.t&&d.getDay()%6){const [h,m]=S.go.t.split(':'),x=h*60+ +m-d.getHours()*60-d.getMinutes();if(x>=0&&x<=120)go=`<div id="go"><span>${esc(S.go.n)}까지 <b>${x}분</b> 남았어요</span><div class="bar"><i style="background:#1c6b4a;width:${100-x/1.2}%"></i></div><span class="sub">${S.go.t}</span></div>`}
  const sum=earned(0)+earned(1);
  return go+(view==='kid'?`<div class="kids solo" style="grid-template-columns:minmax(0,1fr)">${card(who)}</div>`:`<div class="kids">${card(0)}${card(1)}</div>`)+`<section class="fam"><h2>함께 모으기: ${esc(S.goal.title)}</h2><span class="star">${sum} / ${S.goal.n}</span><div class="bar"><i style="width:${Math.min(100,sum/S.goal.n*100)}%"></i></div>${sum>=S.goal.n?'<span style="grid-column:1/-1">목표를 이뤘어요! 약속한 날을 정해요.</span>':''}</section>`;
@@ -468,6 +468,9 @@ const tabs={
   <section><h2>나오는 방법</h2><div class="f"><label>언제<select id="vw">${o('check','할 일을 모두 체크하면',v.when)}${o('ok','부모 확인까지 끝나면',v.when)}</select></label><label>순서<select id="vm">${o(0,'저장한 순서대로',v.mix)}${o(1,'무작위로',v.mix)}</select></label><label>하루 횟수<select id="vx">${[1,2,3,5].map(n=>o(n,n+'번',v.max)).join('')}</select></label><label>보는 시간<select id="vl">${o(0,'영상 끝까지',v.min)}${[5,10,15,20,30].map(n=>o(n,'최대 '+n+'분',v.min)).join('')}</select></label><button data-a="vsave">저장</button></div></section>`},
  bell(){const a=S.al,o=(v,l,c)=>`<option value="${v}" ${v===c?'selected':''}>${l}</option>`,yn=c=>o(1,'켜기',c)+o(0,'끄기',c);
   return `<section><h2>알림 방법</h2><p class="sub">이 앱이 화면에 떠 있을 때만 울려요. 기기를 새로 켠 날에는 화면을 한 번 눌러야 소리가 나요.</p><div class="f"><label>알림<select id="lo">${yn(a.on)}</select></label><label>목소리로 말하기<select id="ls">${yn(a.say)}</select></label><label>안 했을 때 다시<select id="lg">${[[0,'다시 알리지 않음'],[5,'5분 뒤'],[10,'10분 뒤'],[20,'20분 뒤'],[30,'30분 뒤']].map(([v,l])=>o(v,l,a.again)).join('')}</select></label><label>아이가 알림 바꾸기<select id="lk">${o(1,'허용',a.kid)}${o(0,'관리자만',a.kid)}</select></label><label>말하기 버튼<select id="lm">${yn(S.mic)}</select></label><button data-a="lsave">저장</button></div><p class="sub">말하기 버튼을 누르면 목소리가 크롬의 음성 인식 서버로 전송돼요. 이 앱은 녹음을 저장하지 않아요.</p><button class="line" data-a="tryal" data-k="0">알림 들어보기</button></section>${voxUI()}${[0,1].map(k=>`<section><h2>${esc(S.names[k])}의 알림</h2>${bellUI(k)}</section>`).join('')}`},
+ quiz(){const q=qz();return `<section><h2>문제 생성기 연결</h2><p class="sub">${q.on?'연결됐어요. 아이 화면에 문제 버튼이 보여요. 이 설정은 이 기기에만 저장돼요.':'생성기에 연결 코드를 넣은 뒤 연결 확인을 눌러 주세요. 연결되면 아이 화면에 문제 버튼이 생겨요.'}</p><div class="act" style="max-width:420px"><button data-a="qtest">연결 확인</button>${q.on?'<button class="line" data-a="qoff">버튼 숨기기</button>':''}</div><p class="sub" id="qm" role="status"></p></section>
+  ${q.on?[0,1].map(k=>`<section><h2>${esc(S.names[k])}의 단계</h2><p class="sub">고르면 바로 저장돼요. 아이가 문제를 뽑을 때 이 단계가 먼저 보여요.</p><div class="f">${Object.keys(SUB).map(s=>`<label>${SUB[s][0]}${lvSel(k,s,'d')}</label>`).join('')}</div></section>`).join(''):''}
+  <section><h2>최근 문제지의 정답</h2>${q.r.map((o,i)=>row(`<b>${SUB[o.s][0]} ${lvName(o.s,o.lv)}</b><div class="sub">${esc(S.names[o.k])} · ${o.d} ${o.at} · ${o.l.length}문제</div>`,`<button data-a="qans" data-i="${i}" data-id="${o.id}">정답 인쇄</button>`)).join('')||'<p class="sub">아직 뽑은 문제지가 없어요.</p>'}</section>`},
  dev(){const p=S.prt,o=(v,l,c)=>`<option value="${v}" ${v==c?'selected':''}>${l}</option>`;
   return `<section><h2>인쇄기 시험</h2><p class="sub">어떤 방식인지 모르면 연결한 뒤 명령 방식을 하나씩 바꿔 시험 인쇄해 보세요. 이상한 글자가 계속 나오면 전원을 끄고 다른 방식을 고르세요.</p>
   <div class="f"><label>명령 방식<select id="pl" data-p>${o('escpos','영수증 (ESC/POS)',p.lang)}${o('tspl','라벨 (TSPL)',p.lang)}${o('zpl','라벨 (ZPL)',p.lang)}</select></label><label>인쇄 폭 (mm)<input id="pw" data-p type="number" min="24" max="104" value="${p.w}"></label>${p.lang==='escpos'?'':`<label>라벨 높이 (mm)<input id="ph" data-p type="number" min="20" max="150" value="${p.h}"></label>`}<label>시리얼 속도<select id="pb" data-p>${[9600,19200,38400,57600,115200].map(b=>o(b,b,p.baud)).join('')}</select></label></div>
@@ -479,7 +482,7 @@ const tabs={
   <section><h2>날씨와 출발 시간</h2><p class="sub">출발 시간을 넣으면 평일 두 시간 전부터 남은 시간이 보여요. 방학에는 비워 두세요.</p><div class="f"><label>날씨 지역<select id="rg"><option value="">쓰지 않음</option>${Object.keys(REG).map(n=>`<option ${S.region===n?'selected':''}>${n}</option>`).join('')}</select></label><label>출발 이름<input id="gn2" maxlength="12" value="${esc(S.go.n)}"></label><label>출발 시간<input id="gt2" type="time" value="${esc(S.go.t)}"></label><button data-a="wsave">저장</button></div></section>
   <section><h2>대기화면</h2><p class="sub">아무도 만지지 않으면 벽난로 화면이 켜져요. 화면을 누르면 돌아와요.</p><div class="f"><label>켜지는 시간<select id="svm">${[[0,'쓰지 않음'],[1,'1분 뒤'],[3,'3분 뒤'],[5,'5분 뒤'],[10,'10분 뒤']].map(([v,l])=>`<option value="${v}" ${S.sv.m===v?'selected':''}>${l}</option>`).join('')}</select></label><label>장작 소리<select id="svs"><option value="0">끄기</option><option value="1" ${S.sv.snd?'selected':''}>켜기</option></select></label><button data-a="svsave">저장</button><button class="line" data-a="svnow">지금 보기</button></div></section>
   <section><h2>비밀번호와 백업</h2><p class="sub">${C?'기록은 이 기기와 온라인에 함께 저장돼요. 비밀번호도 모든 기기에 똑같이 적용돼요.':'기록은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라질 수 있으니 가끔 백업하세요.'}</p><div class="act"><button data-a="newpin">비밀번호 바꾸기</button><button class="line" data-a="exp">백업 파일 저장</button><button class="line" data-a="imp">백업 불러오기</button></div><input id="impf" type="file" accept=".json" hidden></section>`}};
-function parent(){return `<div class="par"><nav>${[['ok','확인'],['task','할 일'],['rew','보상'],['vid','영상'],['bell','알림'],['dev','장비 시험'],['set','설정']].map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${tab===k}">${l}</button>`).join('')}</nav>${tabs[tab]()}</div>`}
+function parent(){return `<div class="par"><nav>${[['ok','확인'],['task','할 일'],['rew','보상'],['vid','영상'],['bell','알림'],['quiz','문제'],['dev','장비 시험'],['set','설정']].map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${tab===k}">${l}</button>`).join('')}</nav>${tabs[tab]()}</div>`}
 function draw(){
  if(!(view==='parent'&&tab==='dev'))camOff();
  $('#app').innerHTML=view==='parent'?parent():home();$('#hbtn').hidden=view!=='kid';
@@ -529,6 +532,35 @@ function encode(c){
  else if(S.prt.lang==='tspl')add(`SIZE ${w/8} mm,${h/8} mm\r\nGAP 2 mm,0 mm\r\nCLS\r\nBITMAP 0,0,${B},${h},0,`,bit.map(b=>255-b),'\r\nPRINT 1,1\r\n');
  else add(`^XA^PW${w}^LL${h}^FO0,0^GFA,${bit.length},${bit.length},${B},`+[...bit].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()+'^FS^XZ');
  const out=new Uint8Array(parts.reduce((a,p)=>a+p.length,0));let i=0;for(const p of parts){out.set(p,i);i+=p.length}return out}
+
+/* ---------- 문제 풀기: 학습 문제 생성기(Apps Script)에서 문제를 받아 영수증 폭으로 인쇄한다 ----------
+   인쇄기가 있는 기기에서만 쓰므로 단계와 최근 문제지는 이 기기(QZK)에만 저장한다 */
+const QZ='https://script.google.com/macros/s/AKfycbzK8QRBZBBULoRm4pRStOfiUYOL-j8CJUSdj0Pros6EJJyaolg-3CAMJzhMriFaeqIq/exec',QZK=KEY+'-qz',QN=10;
+const SUB={math:['수학',[[0,'유치원'],[1,'초1'],[2,'초2'],[3,'초3'],[4,'초4'],[5,'초5'],[6,'초6'],[7,'세 수 연산'],[8,'혼합 계산'],[9,'정수']]],eng:['영어',[1,2,3,4,5,6,7,8].map(n=>[n,'Level '+n])],han:['한자',[10,9,8,7,6,5,4,3,2].map(n=>[n,n+'급'])]};
+const qz=()=>({on:0,lv:[{},{}],r:[],...jget(QZK)}),qzSet=o=>{try{localStorage.setItem(QZK,JSON.stringify({...qz(),...o}))}catch{}};
+const qlv=(k,s)=>qz().lv[k]?.[s]??SUB[s][1][0][0],lvName=(s,v)=>SUB[s][1].find(x=>x[0]===+v)?.[1]||'';
+const lvSel=(k,s,x)=>`<select id="q${x}_${k}_${s}" ${x==='d'?`data-qlv="${k}_${s}"`:''} aria-label="${SUB[s][0]} 단계">${SUB[s][1].map(([v,l])=>`<option value="${v}" ${v===qlv(k,s)?'selected':''}>${l}</option>`).join('')}</select>`;
+const plain=x=>new DOMParser().parseFromString(String(x),'text/html').body.textContent.replace(/\s+/g,' ').trim().slice(0,80);
+async function getQ(s,lv,n=QN){const j=await(await fetch(QZ,{method:'POST',body:JSON.stringify({s,lv,n}),signal:AbortSignal.timeout(25000)})).json();
+ const l=j.ok&&Array.isArray(j.list)?j.list.slice(0,n).map(p=>[plain(p.q),plain(p.a)]).filter(p=>p[0]):[];if(!l.length)throw Error('empty');return l}
+async function sheet({s,lv,d,l},ans){const W=Math.max(192,Math.min(832,Math.round(S.prt.w)*8)),u=W/384,SA="'Noto Sans KR',sans-serif",SE="'Noto Serif KR',serif",txt=l.flat().join('')+'수학영어한자정답이름맞은개수뜻음월일급유치원초세연산혼합계정Level0123456789/=+-×÷';
+ await Promise.race([Promise.all([400,600,800].map(w=>document.fonts.load(`${w} 30px 'Noto Sans KR'`,txt)).concat(document.fonts.load("700 60px 'Noto Serif KR'",txt))),new Promise(r=>setTimeout(r,4000))]).catch(()=>{});
+ const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=W;c.height=Math.ceil((220+l.length*130)*u);x.scale(u,u);x.fillStyle='#fff';x.fillRect(0,0,384,c.height);x.fillStyle='#000';x.textBaseline='middle';
+ const t=(v,px,y,z,w=600,al='left',f=SA)=>{x.font=`${w} ${z}px ${f}`;x.textAlign=al;x.fillText(v,px,y)},ln=(a,y,b,h=2)=>x.fillRect(a,y,b-a,h);
+ const fit=(v,max,z,lo,w=800,f=SA)=>{for(;z>lo;z--){x.font=`${w} ${z}px ${f}`;if(x.measureText(v).width<=max)return z}x.font=`${w} ${lo}px ${f}`;return x.measureText(v).width<=max?lo:0};
+ let y=34;t(SUB[s][0]+(ans?' 정답':''),8,y,38,800);t(lvName(s,lv),376,y+3,24,600,'right');y+=32;ln(0,y,384,4);y+=30;
+ const [,mo,da]=d.split('-');if(ans){t(`${+mo}월 ${+da}일`,8,y-6,22,400);y+=22}else{t(`${+mo}월 ${+da}일`,8,y,22,400);t('이름',160,y,22);ln(208,y+12,376);y+=34}
+ l.forEach(([q,a],i)=>{const no=cy=>t(String(i+1),4,cy,20);
+  if(ans){const v=s==='math'?`${q.replace(/\s*=\s*\??$/,'')} = ${a}`:`${q}  ${a}`,cy=y+16;no(cy);t(v,42,cy,fit(v,334,26,13)||13,700);y+=42;return}
+  const v=s==='math'&&!/=/.test(q)?q+' =':q;let z;
+  if(s==='han'&&(z=fit(v,68,62,30,700,SE))){const cy=y+38;no(cy);t(v,38,cy,z,700,'left',SE);t('뜻',116,cy+8,25);ln(146,cy+22,268);t('음',278,cy+8,25);ln(308,cy+22,376);y+=86;return}
+  if(z=s==='math'?fit(v,180,46,32):fit(v,148,34,24)){const cy=y+(s==='math'?36:28);no(cy);t(v,s==='math'?48:44,cy,z,800);ln(s==='math'?236:198,cy+(s==='math'?24:20),376);y+=s==='math'?76:66;return}
+  no(y+26);t(v,44,y+26,fit(v,332,s==='math'?40:32,14)||14,800);ln(120,y+100,376);y+=116});
+ if(!ans){y+=8;ln(0,y,384);y+=32;t('맞은 개수',8,y,24);t('/ '+l.length,376,y,28,800,'right');ln(230,y+14,308);y+=30}
+ const h=Math.ceil((y+8)*u),im=x.getImageData(0,0,W,h);c.height=h;c.getContext('2d').putImageData(im,0,0);return c}
+let qbusy=0,qshow=null;
+async function outSheet(o,ans){const c=await sheet(o,ans);if(dev&&S.prt.lang==='escpos'&&await print(c))return true;
+ qshow=c;pop(`<h2>${SUB[o.s][0]} ${ans?'정답':'문제지'}</h2><p class="sub">이 기기에 영수증 인쇄기가 연결되지 않아 화면으로 보여 드려요.</p><img class="tk" alt="${SUB[o.s][0]} ${ans?'정답':'문제지'}" src="${c.toDataURL()}"><div class="btns"><button class="line" data-a="qsys">크롬 인쇄 창으로 인쇄</button><button data-a="close">닫기</button></div>`);return false}
 
 /* ---------- 인쇄기 연결 ---------- */
 let pmsg='아직 연결하지 않았어요.';
@@ -705,6 +737,13 @@ const A={
  async ser(){if(!navigator.serial)return pm('이 브라우저는 시리얼 연결을 지원하지 않아요. 크롬에서 열어 주세요.');try{const p=await navigator.serial.requestPort();await p.open({baudRate:S.prt.baud});dev={send:async b=>{const w=p.writable.getWriter();try{await w.write(b)}finally{w.releaseLock()}}};pm(`시리얼 연결됨 (속도 ${S.prt.baud}). 글자가 깨지면 새로고침한 뒤 속도를 바꿔 다시 연결해 보세요.`)}catch(e){pm(why(e))}},
  async test(){if(!dev)return pm('먼저 USB나 시리얼로 연결해 주세요.');const m=pmsg;if(await print(ticket('test')))pm(m+'\n시험 인쇄를 보냈어요. 종이가 안 나오면 명령 방식을 바꿔 보세요.')},
  sys(){sysPrint(ticket('test'))},
+ quiz({k}){k=+k;pop(`<h2>${esc(S.names[k])}, 어떤 문제를 풀까?</h2>${Object.keys(SUB).map(s=>`<div class="rw"><div><b>${SUB[s][0]}</b>${lvSel(k,s,'k')}</div><button data-a="qprint" data-k="${k}" data-s="${s}">뽑기</button></div>`).join('')}<p class="sub" id="qm" role="status">한 번에 ${QN}문제가 나와요.</p><div class="btns"><button class="line" data-a="close">닫기</button></div>`)},
+ async qprint({k,s}){if(qbusy)return;qbusy=1;const m=t=>{const e=$('#qm');if(e)e.textContent=t},b=[...document.querySelectorAll('[data-a=qprint]')];b.forEach(e=>e.disabled=true);m('문제를 만들고 있어요. 조금만 기다려 주세요.');
+  try{const lv=+$(`#qk_${k}_${s}`).value,n=new Date(),o={id:uid(),k:+k,s,lv,d:today,at:n.getHours()+':'+String(n.getMinutes()).padStart(2,'0'),l:await getQ(s,lv)};qzSet({r:[o,...qz().r].slice(0,8)});if(await outSheet(o)){m('문제지가 나왔어요! 열심히 풀어 보자.');toast('문제지가 나왔어요!')}}
+  catch(e){console.warn('문제 받기 실패',e.message);m('문제를 가져오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.')}finally{qbusy=0;b.forEach(e=>e.disabled=false)}},
+ async qans({i,id}){const o=qz().r[+i];if(o?.id!==id)return draw();if(await outSheet(o,1))toast('정답이 나왔어요.')},
+ qsys(){if(qshow)sysPrint(qshow)},qoff(){qzSet({on:0});draw()},
+ async qtest(){const m=t=>{const e=$('#qm');if(e)e.textContent=t};m('확인하고 있어요.');try{for(const s in SUB)await getQ(s,SUB[s][1][0][0],1);qzSet({on:1});if(view==='parent'&&tab==='quiz')draw();toast('문제 생성기와 연결됐어요.')}catch{m('아직 연결되지 않았어요. 생성기에 연결 코드를 넣고 새 버전으로 배포했는지 확인해 주세요.')}},
  cam(){camOn()},
  exp(){const a=document.createElement('a');const {pin,...rest}=S;a.href=URL.createObjectURL(new Blob([JSON.stringify(rest)],{type:'application/json'}));a.download=`퀘스트가게-${today}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},
  imp(){$('#impf').click()}};
@@ -713,6 +752,7 @@ document.addEventListener('keydown',e=>{idle=Date.now();if(e.key==='Enter'&&e.ta
 document.addEventListener('change',async e=>{
  const ai=e.target.dataset?.al;if(ai?.startsWith('a_')){const t=S.tasks.find(t=>t.id===ai.slice(2));if(!t)return draw();const h=$(`#${ai}h`).value;t.al=h?h+':'+$(`#${ai}m`).value:'';save();toast(t.al?`${ampm(t.al)}에 알려 줄게요.`:'알림을 껐어요.');return}
  if(e.target.matches('[data-vox]')){localStorage.setItem(VK,JSON.stringify({u:$('#vox').value,r:+$('#voxr').value}));return A.voxtry()}
+ const ql=e.target.dataset?.qlv;if(ql){const [k,s]=ql.split('_'),lv=qz().lv;lv[k]={...lv[k],[s]:+e.target.value};qzSet({lv});return toast('저장했어요.')}
  if(e.target.matches('[data-p]')){S.prt={lang:$('#pl').value,w:num('#pw',24,104),h:$('#ph')?num('#ph',20,150):S.prt.h,baud:+$('#pb').value};save();draw()}
  if(e.target.id==='impf'&&e.target.files[0])try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.tasks)||!Array.isArray(j.coupons)||!j.log)throw 0;S=Object.assign(fresh(),up(j),{pin:S.pin});save();draw();toast('백업을 불러왔어요.')}catch{toast('이 앱의 백업 파일이 아니에요.')}});
 setInterval(()=>{const n=day();if(n!==today){today=n;$('#dlg').close()}if(sv||VP||!$('#vid').hidden)return;if(S.sv.m&&!cam&&Date.now()-idle>=S.sv.m*6e4)return svOn();if(view==='parent'&&Date.now()-idle>180000&&!cam){view='home';$('#dlg').close();draw()}else if(view==='kid'&&Date.now()-idle>120000){view='home';draw()}else if(view!=='parent'){const a=document.activeElement?.dataset?.id;draw();if(a)document.querySelector(`[data-a=tog][data-id="${a}"]`)?.focus()}},20000);
