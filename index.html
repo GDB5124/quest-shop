@@ -739,8 +739,8 @@ function svOn(){if(sv)return;if(ring){ring=null;$('#alm').close()}$('#dlg').clos
  let F=shade($('#sea'));const still=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();let last=0;
  sv={F,snd:S.sv.snd?surf():null,ck:setInterval(svClock,5000),raf:0};
  const step=n=>{if(!sv)return;if(n-last>32){last=n;const t=(n-t0)/1000+20;F?.draw(t)}if(!still)sv.raf=requestAnimationFrame(step)};sv.raf=requestAnimationFrame(step);
- /* 실사 영상(beach.mp4)이 재생되면 그림은 멈춘다. 영상이 없거나 재생되지 않으면 그림을 그대로 쓴다 */
- if(!still){const me=sv,v=document.createElement('video');v.id='fv';v.muted=v.loop=v.playsInline=true;v.preload='auto';v.src='beach.mp4';
+ /* 실사 영상(palm.mp4)이 재생되면 그림은 멈춘다. 영상이 없거나 재생되지 않으면 그림을 그대로 쓴다 */
+ if(!still){const me=sv,v=document.createElement('video');v.id='fv';v.muted=v.loop=v.playsInline=true;v.preload='auto';v.src='palm.mp4';
   v.addEventListener('playing',()=>{if(sv!==me)return;v.classList.add('on');setTimeout(()=>{if(sv===me&&!v.error){cancelAnimationFrame(me.raf);me.raf=0;me.pic=1}},1100)},{once:true});v.addEventListener('error',()=>{v.remove();if(sv===me&&me.pic)me.raf=requestAnimationFrame(step)});$('#stg').append(v);v.play().catch(()=>{})}}
 function svOff(){if(!sv)return;const fv=$('#fv');if(fv)fv.pause();cancelAnimationFrame(sv.raf);clearInterval(sv.ck);sv.snd?.();sv.F?.end();sv=null;idle=Date.now();const o=$('#sv');o.classList.remove('on');draw();setTimeout(()=>{if(!sv){o.hidden=true;$('#stg').innerHTML=''}},500)}
 $('#sv').addEventListener('click',e=>{e.stopPropagation();svOff()});
